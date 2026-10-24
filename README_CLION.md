@@ -105,6 +105,48 @@ See [CLion debug profiles](https://www.jetbrains.com/help/clion/debug-profiles.h
 and [debug servers](https://www.jetbrains.com/help/clion/debug-servers.html) for
 the IDE settings.
 
+## View USART characters in CLion
+
+Connect the Panda's **USB Type-B** port to the computer with a data cable,
+power the board and enable the **TX/RX DIP switches**. USART1 uses **PA9 (TX)**
+and **PA10 (RX)** through the board's CH340 USB-to-serial connection.
+
+### Open Serial Connections
+
+Choose **View > Tool Windows > Serial Connections**. If the window is missing,
+install or enable the **Serial Port Monitor** plugin in **Settings > Plugins**.
+
+![CLion View menu showing Tool Windows and Serial Connections](docs/images/clion/serial-connections-open.png)
+
+### Select the port and connect
+
+In **Ports & Profiles**, select the board's **USB2.0-Serial / CH340** COM port.
+The screenshot uses **COM6**; your computer may assign a different number.
+Check **Windows Device Manager > Ports (COM & LPT)** if needed.
+
+Use these settings to match the USART driver:
+
+| Setting | Value |
+| --- | --- |
+| Baud | **9600** |
+| Bits | **8** |
+| Stop bits | **1** |
+| Parity | **None** |
+| New line | **CR/LF** |
+| Encoding | **US-ASCII** |
+| Local echo | Off |
+| Hardware flow control | None |
+
+Click **Connect**, then run or resume the firmware. Characters sent by
+`Usart1_TransmitByte()` or `Usart1_TransmitString()` appear in the serial window.
+
+![CLion Serial Connections with the USB serial port, 9600 baud and Connect button](docs/images/clion/serial-connections-connect.png)
+
+The current `main.c` calls `Usart1_Init()`, but the task transmit calls are
+commented out. Enable the desired transmit calls, rebuild and flash to see
+their output. Use `\r\n` at the end of strings to display separate lines.
+If the port is busy, disconnect other serial terminals using it.
+
 ## Keep configuration changes after a CMake reload
 
 `cmake/Clion.cmake` generates `.run/Panda_Run_HEX.run.xml` and

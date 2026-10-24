@@ -100,3 +100,5 @@ outputs together. The Panda USB Type-B port provides the CH340 serial connection
 
 Follow [README_CLION.md](README_CLION.md) for **Panda Run (HEX)**,
 **Panda Debug (ELF)** and [equivalent terminal commands](README_CLION.md#equivalent-terminal-commands).
+To view USART output, follow the
+[CLion Serial Connections steps](README_CLION.md#view-usart-characters-in-clion).

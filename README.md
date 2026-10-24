@@ -2,7 +2,7 @@
 
 A CMake project for the **STM32F103C8T6**: Cortex-M3, **64 KB Flash**, **20 KB
 RAM**, using the internal **8 MHz HSI** clock. The firmware target is
-`stm32f1-test`.
+`stm32f103-rtos-template`.
 
 [src/main.c](src/main.c) initializes the board, creates LED tasks for **RED1
 (PA2)** and **RED2 (PA1)**, then starts FreeRTOS. Task priorities and delays can

@@ -37,7 +37,7 @@ used for debugging.
 ![Toolbar profile chooser showing MinGW-Debug and Panda OpenOCD](docs/images/clion/profile-selection.png)
 
 Open **Run > Edit Configurations > Panda Run (HEX)**. This screenshot shows
-your existing configuration, with `stm32f1-test` as the target and the HEX in
+your existing configuration, with `stm32f103-rtos-template` as the target and the HEX in
 the Executable field:
 
 ![Panda Run HEX configuration with the firmware target and HEX executable](docs/images/clion/panda-run-hex.png)
@@ -47,7 +47,7 @@ launch CMake's `flash` target:
 
 | Field | Value |
 | --- | --- |
-| Target | `stm32f1-test` |
+| Target | `stm32f103-rtos-template` |
 | Executable | `$CMakeCurrentExecutableName$` (the CMake executable) |
 | Program arguments | `--build "$CMakeCurrentBuildDir$" --target flash` |
 | Working directory | `$PROJECT_DIR$` |
@@ -57,7 +57,7 @@ Click **Run**. The `flash` target invokes OpenOCD with the generated HEX,
 verifies the upload, resets the MCU and exits. A debugger profile is not needed
 for this action.
 
-If the Executable field currently points to `stm32f1-test.hex`, replace it with
+If the Executable field currently points to `stm32f103-rtos-template.hex`, replace it with
 CMake as shown above. The HEX is the firmware input used by the `flash` target.
 
 ## Panda Debug (ELF)
@@ -71,8 +71,8 @@ In **Run > Edit Configurations > Panda Debug (ELF)**, use:
 
 | Field | Value |
 | --- | --- |
-| Target | `stm32f1-test` |
-| Executable | `stm32f1-test` (resolves to the ELF) |
+| Target | `stm32f103-rtos-template` |
+| Executable | `stm32f103-rtos-template` (resolves to the ELF) |
 | Working directory | `$PROJECT_DIR$` |
 | Before launch | **Build** enabled |
 
@@ -148,7 +148,7 @@ cmake --build cmake-build-debug --target flash
 This builds the firmware and executes the equivalent OpenOCD programming command:
 
 ```powershell
-& 'C:/Tools/xpack-openocd-0.12.0-7/bin/openocd.exe' -f debug/panda-stlink.cfg -c 'program {cmake-build-debug/stm32f1-test.hex} verify reset exit'
+& 'C:/Tools/xpack-openocd-0.12.0-7/bin/openocd.exe' -f debug/panda-stlink.cfg -c 'program {cmake-build-debug/stm32f103-rtos-template.hex} verify reset exit'
 ```
 
 ### Debug ELF
@@ -162,7 +162,7 @@ cmake --build cmake-build-debug --target debug-server
 In **terminal 2**, connect ARM GDB using the same build's ELF:
 
 ```powershell
-& 'C:/Tools/arm-gnu-toolchain-15.3.rel2/bin/arm-none-eabi-gdb.exe' cmake-build-debug/stm32f1-test.elf -x debug/panda-attach.gdb
+& 'C:/Tools/arm-gnu-toolchain-15.3.rel2/bin/arm-none-eabi-gdb.exe' cmake-build-debug/stm32f103-rtos-template.elf -x debug/panda-attach.gdb
 ```
 
 The script connects to `localhost:3333`, resets/halts the MCU and sets a
@@ -185,5 +185,5 @@ with **Ctrl+C**, enter `quit`, then stop OpenOCD in terminal 1 with **Ctrl+C**.
 - If `flash` is missing, check `OPENOCD_BIN_DIR` and reload CMake.
 - If OpenOCD cannot find `debug/panda-stlink.cfg`, check its working directory.
 - Use `arm-none-eabi-gdb.exe` in the debug profile for ARM source debugging.
-- Output files are `stm32f1-test.elf`, `.hex`, `.bin` and `.map` in the active
+- Output files are `stm32f103-rtos-template.elf`, `.hex`, `.bin` and `.map` in the active
   build directory. ELF carries the debug information; HEX is used for flashing.

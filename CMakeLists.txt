@@ -11,7 +11,7 @@ foreach(ARM_TOOL IN ITEMS CMAKE_C_COMPILER CMAKE_OBJCOPY CMAKE_SIZE)
     endif()
 endforeach()
 
-project(stm32f1-test C)
+project(stm32f103-rtos-template C)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)

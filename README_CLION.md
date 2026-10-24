@@ -1,294 +1,189 @@
-# Panda: Run, Debug, CMake profiles and output folders
+# Panda Run and Debug in CLion
 
-Use **Panda Run (HEX)** with the green **Run** button to build, flash the HEX,
-reset the MCU and let it run. Use **Panda Debug (ELF)** with the **Debug** button
-and the **Panda OpenOCD** debug profile to build, flash the ELF and debug it.
+## Initial setup: reset cache and reload project
 
-These are two run configurations in the toolbar's configuration selector.
-Select the one for the action you want. The supplied configurations do not
-switch their executable automatically when you change between Run and Debug.
+First open the **CMake** tool window, right-click the active profile, and select
+**Reset Cache and Reload Project**. Wait for CMake configuration to finish
+before choosing a Run or Debug configuration. Repeat this after changing cached
+tool paths.
 
-For the current USART `main.c`, see the
-[serial connection steps in README.md](README.md#send-and-receive-usart-commands).
-Use **Serial Connections** to send `1`/`2` and receive `Hello`/`Welcome`.
+![CMake menu with Reset Cache and Reload Project selected](docs/images/clion/reset-cache-and-reload.png)
 
-## One-time setup in your existing CLion project
+In **Settings > Build, Execution, Deployment > CMake**, enable **MinGW-Debug**,
+choose build type **Debug** and toolchain **MinGW**, then apply the settings.
+The project selects the ARM compiler through `cmake/ArmToolchain.cmake`.
 
-**Where to find Panda Run and Panda Debug:** open **Run > Edit Configurations**
-(or press **Alt+Shift+F10**, then **0**). They are run configurations, so they
-are not listed under **Settings > CMake**. In the main toolbar, open the
-configuration selector that shows your firmware target (`stm32f1-test`) and choose
-**Panda Run (HEX)** or **Panda Debug (ELF)**. The separate `Debug | ...` selector
-chooses the CMake build profile and debugger profile.
+![CLion CMake settings showing MinGW-Debug and the MinGW toolchain](docs/images/clion/cmake-profile.png)
 
-The generated configuration files are `.run/Panda_Run_HEX.run.xml` and
-`.run/Panda_Debug_ELF.run.xml`. CMake creates them when configuring the project.
-If they are missing from **Run > Edit
-Configurations**, close and reopen this project so CLion reads the shared
-configuration files.
+## Run and Debug configurations
 
-[JetBrains describes the Run > Edit Configurations dialog here](https://www.jetbrains.com/help/clion/run-debug-configuration.html).
+Use these two configurations with OpenOCD:
 
-1. Reload the CMake project after these changes. CLion loads the shared run
-   configurations from `.run/`. If they do not appear, reopen the project.
-2. In **Settings > Build, Execution, Deployment > CMake**, keep your normal
-   **Debug** profile enabled, with build directory `cmake-build-debug` and
-   build type `Debug`. The optional preset profiles can remain disabled.
-3. Select **Panda Debug (ELF)**, then select your working **Panda OpenOCD**
-   debug profile in the toolbar. This selection may need to be made once for
-   the new run configuration.
-4. Keep the OpenOCD profile settings shown below. Set a breakpoint in `main.c`
-   and click **Debug**. To run freely after flashing HEX, stop debugging,
-   stop the Panda OpenOCD server in **Services**, select **Panda Run (HEX)**
-   with the ordinary host **GDB** profile, and click **Run**. Keep **Panda
-   OpenOCD** selected for **Panda Debug (ELF)**.
+| Configuration | Button | Result |
+| --- | --- | --- |
+| **Panda Run (HEX)** | **Run** | Build, flash and verify HEX, then reset/run the board |
+| **Panda Debug (ELF)** | **Debug** | Build, upload ELF and debug through OpenOCD and ARM GDB |
 
-The ARM toolchain configuration and its variables have not been changed.
-Each developer sets their tool paths at the top of `cmake/Programming.cmake`:
+Choose your enabled **MinGW-Debug** CMake profile, which uses
+`cmake-build-mingw-debug/`. Its name is an IDE label; the project uses the ARM
+compiler configured in `cmake/ArmToolchain.cmake`.
 
-```cmake
-set(OPENOCD_BIN_DIR "C:/Tools/xpack-openocd-0.12.0-7/bin"
-    CACHE PATH "OpenOCD installation bin directory")
-set(OPENOCD_EXECUTABLE "${OPENOCD_BIN_DIR}/openocd${Extension}")
-set(STM32_PROGRAMMER_CLI ""
-    CACHE FILEPATH "Full path to STM32_Programmer_CLI; leave empty when unused")
-```
+## Panda Run (HEX)
 
-Edit `OPENOCD_BIN_DIR`; the executable path is derived using the toolchain's
-`${Extension}` variable (`.exe` on Windows). There is no tool search or
-installation-directory scan. Leave
-`STM32_PROGRAMMER_CLI` empty when using only OpenOCD. As with `ARM_DIR`, these
-settings are cached: after editing a previously configured path in the file,
-use **Reset Cache and Reload Project**. You can also supply paths in a local
-user preset or through the active CMake profile's options:
+Choose **MinGW-Debug** in the toolbar's CMake profiles. The attached screenshot
+also shows **Panda OpenOCD** selected under debug profiles; that selection is
+used for debugging.
 
-```text
--DOPENOCD_BIN_DIR=C:/Tools/xpack-openocd-0.12.0-7/bin
-```
+![Toolbar profile chooser showing MinGW-Debug and Panda OpenOCD](docs/images/clion/profile-selection.png)
 
-## The two button workflows
+Open **Run > Edit Configurations > Panda Run (HEX)**. This screenshot shows
+your existing configuration, with `stm32f1-test` as the target and the HEX in
+the Executable field:
 
-| Selection and button | What happens |
+![Panda Run HEX configuration with the firmware target and HEX executable](docs/images/clion/panda-run-hex.png)
+
+In **Run > Edit Configurations > Panda Run (HEX)**, configure the entry to
+launch CMake's `flash` target:
+
+| Field | Value |
 | --- | --- |
-| **Panda Run (HEX)** + **Run**, with host **GDB** profile selected | Runs CMake's `flash` target. It builds the firmware, programs the current project's HEX, verifies it, resets/runs the MCU and exits OpenOCD. |
-| **Panda Debug (ELF)** + **Debug**, using **Panda OpenOCD** | Builds the current project's ELF, launches OpenOCD, connects GDB and uploads the ELF because upload is set to **Always**. The debugger then controls the MCU. |
+| Target | `stm32f1-test` |
+| Executable | `$CMakeCurrentExecutableName$` (the CMake executable) |
+| Program arguments | `--build "$CMakeCurrentBuildDir$" --target flash` |
+| Working directory | `$PROJECT_DIR$` |
+| Before launch | **Build** enabled |
 
-Run uses CLion's `$CMakeCurrentExecutableName$` and `$CMakeCurrentBuildDir$`
-macros to select CMake and the active profile's build directory. Its command is:
+Click **Run**. The `flash` target invokes OpenOCD with the generated HEX,
+verifies the upload, resets the MCU and exits. A debugger profile is not needed
+for this action.
 
-```text
---build "$CMakeCurrentBuildDir$" --target flash
-```
+If the Executable field currently points to `stm32f1-test.hex`, replace it with
+CMake as shown above. The HEX is the firmware input used by the `flash` target.
 
-Run selects the CMake `flash` target, which depends on `${EXECUTABLE}` and
-rebuilds changed source files and regenerates the HEX before programming.
-Debug selects `${EXECUTABLE}`, whose executable is the ELF. Both paths follow
-the selected CMake build profile.
+## Panda Debug (ELF)
 
-### Renaming the template project
+The screenshot shows **Panda Debug (ELF)** selected with the **MinGW-Debug**
+CMake profile and **Panda OpenOCD** debug profile in the toolbar.
 
-The editable configuration templates are in `cmake/clion/`. Their selectors
-use `@CMAKE_PROJECT_NAME@` and `@EXECUTABLE@`; `cmake/Clion.cmake` substitutes
-these values with `configure_file(... @ONLY)` on every CMake configuration.
-CLion's `$...$` path macros remain intact.
+![Panda Debug ELF configuration with the firmware target, ELF executable and Panda OpenOCD profile selected](docs/images/clion/panda-debug-elf.png)
 
-For example, change `project(stm32f1-test C)` to `project(my-controller C)` in
-`CMakeLists.txt`, then reload CMake. `${EXECUTABLE}` already comes from
-`${CMAKE_PROJECT_NAME}`, so Debug selects `my-controller` and the firmware
-files become `my-controller.elf`, `.hex`, `.bin` and `.map`. Run still selects
-`flash`, which obtains the firmware path from the CMake target.
+In **Run > Edit Configurations > Panda Debug (ELF)**, use:
 
-The generated `.run/` XML will contain literal resolved names, as required by
-CLion. Edit the templates under `cmake/clion/` rather than the generated files;
-CMake regenerates `.run/`, which is ignored by Git. This updates the files on
-disk; CLion can retain the old selectors in an already loaded configuration,
-especially while **Run > Edit Configurations** is open. A CMake reload does
-not guarantee that the active run-configuration editor refreshes too.
+| Field | Value |
+| --- | --- |
+| Target | `stm32f1-test` |
+| Executable | `stm32f1-test` (resolves to the ELF) |
+| Working directory | `$PROJECT_DIR$` |
+| Before launch | **Build** enabled |
 
-If Debug shows the old target with **(Not found)** after a rename:
+Select the **Panda OpenOCD** debug profile in the toolbar, set a breakpoint in
+`main.c` and click **Debug**. Resume execution after a breakpoint to run the
+application.
 
-1. In **Run > Edit Configurations > Panda Debug (ELF)**, select the new
-   executable target in **both Target and Executable**, then click **Apply**.
-   For the current `project(stm32f1-test C)`, select `stm32f1-test` in both.
-2. Keep the **Build** before-launch step enabled and use the working
-   **Panda OpenOCD** debug profile.
-
-Alternatively, cancel the configuration dialog and reopen the project to load
-the generated configurations from disk. If closing the project saves an old
-configuration over a generated file, reload CMake to regenerate it and select
-the current target in the two dropdowns above.
-
-Run continues to work because its target is always `flash` and its executable
-is CMake. Debug refers to a firmware target whose name changes with `project(...)`.
-
-Do not use **Panda Run (HEX)** for debugging: its executable is the host CMake
-program. **Panda Debug (ELF)** is the configuration whose executable is the MCU
-firmware.
-
-## Your working Panda OpenOCD debug profile
+### Panda OpenOCD debug profile
 
 Under **Settings > Build, Execution, Deployment > Debugger > Debug Profiles**,
-keep the existing **GDB Server** profile named **Panda OpenOCD**:
+add or select a **GDB Server** profile named **Panda OpenOCD**:
 
-| Tab | Setting | Value |
-| --- | --- | --- |
-| GDB Server | Use external GDB server | Unchecked |
-| GDB Server | Executable | `C:\Tools\xpack-openocd-0.12.0-7\bin\openocd.exe` |
-| GDB Server | Arguments | `-f debug/panda-stlink.cfg` |
-| GDB Server > Advanced | Working directory | This project's root directory, containing `CMakeLists.txt` and `debug/` |
-| Device Settings | Upload executable to device | **Always** |
-| Device Settings | Console | Enabled, port **4444** |
-| Device Settings | Reset command | `monitor reset halt` |
-| Device Settings | Before upload / After upload | Both checked |
-| Debugger | Toolchain | Automatic is sufficient for choosing the build environment. |
-| Debugger | Executable | Explicitly choose `C:\Tools\arm-gnu-toolchain-15.3.rel2\bin\arm-none-eabi-gdb.exe`. Do not leave this on Auto if it chooses CLion's desktop GDB. |
-| Debugger > Connection | Persistent session | Unchecked |
-| Debugger > Connection | Arguments | `localhost:3333` |
-| Debugger > Script | Automatic | `target remote localhost:3333` |
-
-OpenOCD provides access to the STM32 through ST-Link. GDB uses the ELF's symbols
-to connect machine instructions to C source lines, variables and breakpoints.
-CLion's upload setting programs the selected ELF; no separate `program ... exit`
-command is needed in the debug profile. Leave this server running throughout
-the debug session. The CMake `debug-server` target is a separate terminal
-alternative; it is not a before-launch step for this profile.
-
-[JetBrains documents debug-server profiles and their toolbar selection here](https://www.jetbrains.com/help/clion/debug-servers.html).
-
-## If Run starts GDB or flashing reports USB access errors
-
-A HEX Run should start `cmake.exe --build ... --target flash` and then OpenOCD.
-It should not start a GDB session or send `monitor reset halt` commands through
-GDB. Under **Run > Edit Configurations > Panda Run (HEX)**, keep **Target** set
-to `flash`, **Executable** set to `$CMakeCurrentExecutableName$`, and
-**Program arguments** set to `--build "$CMakeCurrentBuildDir$" --target flash`.
-Select the ordinary **GDB** profile for this host command and click the **Run**
-triangle. For debugging, select **Panda Debug (ELF)** and **Panda OpenOCD**.
-
-`Selected architecture i386:x86-64 is not compatible ... arm` and
-`Truncated register ... in remote 'g' packet` mean the desktop debugger cannot
-interpret the ARM target's register layout. In **Debug Profiles > Panda
-OpenOCD > Debugger > Executable**, explicitly select the toolchain's
-`arm-none-eabi-gdb.exe`. The debugger runs on Windows, but its target must be
-ARM; `--configuration` should report `--target=arm-none-eabi`.
-If an external edit changed the saved profile while CLion was open, set the
-same executable in CLion's UI and click **Apply** to update its loaded state.
-
-`LIBUSB_ERROR_ACCESS` can occur when another OpenOCD/ST-Link session still owns
-the probe. Stop the failed debug session and its OpenOCD server in **Services**
-before running `flash`. Stopping only GDB can leave its server alive. Use
-**Persistent session: unchecked**, as above. If access still fails after all
-probe users have stopped, reconnect ST-Link and check its USB driver.
-
-[CLion documents debugger profile selection and explicit executable paths here](https://www.jetbrains.com/help/clion/debug-profiles.html).
-
-## What is inside `debug/`?
-
-This folder contains **configuration scripts**, not compiled firmware.
-
-| File | Purpose | Used by the normal CLion workflow? |
-| --- | --- | --- |
-| `panda-stlink.cfg` | OpenOCD board setup: ST-Link over SWD, STM32F1 target, 100 kHz adapter speed, software reset without an NRST wire. | **Yes**, for Run and Debug. |
-| `panda.gdb` | Manual GDB commands: connect to a separately started OpenOCD server, halt/reset, upload ELF with `load`, reset/halt and break at `main`. | No; for terminal use. |
-| `panda-attach.gdb` | Manual GDB commands to attach to firmware already uploaded by CMake's `debug-server`, then break at `main`. It does not upload again. | No; for terminal use. |
-
-OpenOCD's default GDB port is **3333**. Port **4444** is its command console;
-it is not the firmware's UART. `adapter speed 100` means **100 kHz SWD speed**,
-not the CPU's clock. The firmware currently uses the 8 MHz HSI clock.
-
-## What are profiles, and how does CMake see them?
-
-There are three different selections:
-
-| Item | What it controls | Example |
-| --- | --- | --- |
-| **CMake build profile** | Compiler environment, CMake options, build type and output directory. | `Debug` |
-| **Run configuration** | The target/executable and command to start when you press a button. | `Panda Run (HEX)` or `Panda Debug (ELF)` |
-| **Debug profile** | GDB, OpenOCD connection and firmware upload/reset settings. | `Panda OpenOCD` |
-
-A CLion CMake profile name is an IDE label. CMake receives its actual settings,
-such as `-DCMAKE_BUILD_TYPE=Debug`, `-DUSE_HAL=OFF`, the generator and the output
-directory (`-B cmake-build-debug`). CMake evaluates `CMakeLists.txt` with these
-values, saves configuration in that directory's `CMakeCache.txt`, and generates
-the Ninja build rules. Ninja then compiles and links the firmware.
-
-`CMakePresets.json` is a shared list of named CMake settings. CLion imports
-presets into CMake profiles; terminal CMake uses one when you explicitly run
-`cmake --preset debug`. Your ordinary CLion `Debug` profile does not inherit
-the `debug` preset simply because the names are similar.
-
-| Profile/preset | Output directory | Settings and purpose |
-| --- | --- | --- |
-| Normal CLion `Debug` | `cmake-build-debug` | Your existing daily development profile. Use build type `Debug`. |
-| `debug`: Panda - Debug (CMSIS) | `cmake-build-debug` | `Debug`, `USE_HAL=OFF`. Optional preset equivalent for this template. |
-| `release`: Panda - Release (CMSIS) | `cmake-build-release` | `Release`, `USE_HAL=OFF`; size optimization. |
-| `debug-hal`: Panda - Debug (HAL available) | `cmake-build-debug-hal` | `Debug`, `USE_HAL=ON`; makes selected HAL modules available. `main.c` still uses your drivers. |
-
-Use either the normal **Debug** profile or the **debug** preset profile for
-the same output directory. Keep one enabled for daily use. Other preset
-profiles are optional; grey entries in your screenshot are disabled.
-
-The old JSON also contained three **build presets**. CLion imported both the
-configure presets and build presets, producing entries such as
-`debug - debug preset`. Those redundant build presets have been removed.
-After reloading presets, CLion should remove those three imported entries.
-If they remain visible, use **Load CMake Presets** or reopen the project.
-
-For your own paths, copy `CMakeUserPresets.json.example` to
-`CMakeUserPresets.json` and edit it. Its optional `local-debug` preset uses
-`cmake-build-local-debug`. It is not needed with your current working setup.
-
-[CLion's preset import behavior](https://www.jetbrains.com/help/clion/cmake-presets.html) and
-[CMake's preset format](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html) describe these settings.
-
-## Where are the output files?
-
-Presets now use only `cmake-build-*` directories, matching CLion's naming
-convention. Your existing `cmake-build-debug/` directory is retained.
-The obsolete root `build/` directory and the extra Release/HAL verification
-directories are now absent. The optional Release/HAL directories are created
-only when those profiles are configured. The updated presets will not recreate
-the old root `build/` directory.
-
-Verification should run in the foreground. Stop any processes started just for
-verification and remove their temporary output directories afterward. Keep
-the active `cmake-build-debug/` directory used for your normal development.
-
-For the normal Debug profile:
-
-| File under `cmake-build-debug/` | Purpose |
+| Setting | Value |
 | --- | --- |
-| `stm32f1-test.elf` | Linked firmware with debug information; used for source debugging and ELF upload. |
-| `stm32f1-test.hex` | Intel HEX firmware with addresses; used by the Run flashing target. |
-| `stm32f1-test.bin` | Raw firmware bytes; available for programmers that require BIN. |
-| `stm32f1-test.map` | Linker report showing where code/data occupy Flash and RAM. |
-| `CMakeCache.txt`, `build.ninja`, `CMakeFiles/` | Generated configuration, build rules and object files. |
-| `compile_commands.json` | Compiler command database used by code analysis tools. |
+| GDB server executable | `C:/Tools/xpack-openocd-0.12.0-7/bin/openocd.exe` |
+| Server arguments | `-f debug/panda-stlink.cfg` |
+| Server working directory | This project's root, containing `CMakeLists.txt` and `debug/` |
+| Use external GDB server | Unchecked |
+| Upload executable | **Always** |
+| Reset command | `monitor reset halt`, before and after upload |
+| Debugger executable | `C:/Tools/arm-gnu-toolchain-15.3.rel2/bin/arm-none-eabi-gdb.exe` |
+| Connection | `localhost:3333` |
+| Persistent session | Unchecked |
 
-HEX and ELF come from the same build and contain the same application.
-HEX does not contain the source debugging information that GDB needs.
-Generated build directories can be recreated by configuring and building.
-Keep the `debug/` scripts and `cmake/clion/` templates as project source files.
-CMake regenerates the `.run/` configurations from those templates.
+Adjust the executable paths to your installation. The server working directory
+must point to this `stm32f1-rtos-template` checkout. OpenOCD starts from this
+profile; the separate CMake `debug-server` target is for terminal use.
+
+See [CLion debug profiles](https://www.jetbrains.com/help/clion/debug-profiles.html)
+and [debug servers](https://www.jetbrains.com/help/clion/debug-servers.html) for
+the IDE settings.
+
+## Keep configuration changes after a CMake reload
+
+`cmake/Clion.cmake` generates `.run/Panda_Run_HEX.run.xml` and
+`.run/Panda_Debug_ELF.run.xml` from the templates in `cmake/clion/`.
+
+For persistent Panda Run settings, update these attributes in
+[cmake/clion/Panda_Run_HEX.run.xml.in](cmake/clion/Panda_Run_HEX.run.xml.in)
+to match the configuration above:
+
+```xml
+RUN_PATH="$CMakeCurrentExecutableName$"
+PROGRAM_PARAMS="--build &quot;$CMakeCurrentBuildDir$&quot; --target flash"
+```
+
+Keep `TARGET_NAME="@EXECUTABLE@"` and the existing **Build** step. CMake reloads
+can overwrite direct edits to generated `.run/` files. The OpenOCD debug profile
+is configured separately in CLion.
 
 ## Equivalent terminal commands
 
-With CMake and Ninja on PATH, from the project root:
+Run these PowerShell commands from the project root. CMake and Ninja must be
+on PATH; toolchain and OpenOCD paths come from the CMake files described in
+[README.md](README.md#required-tools).
+
+### Configure and build
 
 ```powershell
 cmake --preset debug
 cmake --build cmake-build-debug
-
-# Build, flash HEX, verify, reset/run, and exit OpenOCD.
-cmake --build cmake-build-debug --target flash
-
-# Optional terminal debugging instead of the CLion OpenOCD profile:
-# Terminal 1: build/upload ELF, halt, and keep the server running.
-cmake --build cmake-build-debug --target debug-server
-
-# Terminal 2: attach to that server using the same build's ELF.
-arm-none-eabi-gdb cmake-build-debug/stm32f1-test.elf -x debug/panda-attach.gdb
-# In GDB: continue
 ```
 
-Stop the current debug server before starting another action that uses ST-Link.
+The `debug` preset uses `cmake-build-debug/`. For an existing CLion build, use
+`cmake-build-mingw-debug/` in the commands below instead.
+
+### Flash and run HEX
+
+```powershell
+cmake --build cmake-build-debug --target flash
+```
+
+This builds the firmware and executes the equivalent OpenOCD programming command:
+
+```powershell
+& 'C:/Tools/xpack-openocd-0.12.0-7/bin/openocd.exe' -f debug/panda-stlink.cfg -c 'program {cmake-build-debug/stm32f1-test.hex} verify reset exit'
+```
+
+### Debug ELF
+
+In **terminal 1**, build/upload the ELF and keep OpenOCD running:
+
+```powershell
+cmake --build cmake-build-debug --target debug-server
+```
+
+In **terminal 2**, connect ARM GDB using the same build's ELF:
+
+```powershell
+& 'C:/Tools/arm-gnu-toolchain-15.3.rel2/bin/arm-none-eabi-gdb.exe' cmake-build-debug/stm32f1-test.elf -x debug/panda-attach.gdb
+```
+
+The script connects to `localhost:3333`, resets/halts the MCU and sets a
+breakpoint at `main`. In GDB, use:
+
+```text
+continue
+next
+print SystemCoreClock
+continue
+```
+
+Use `next` and `print` while stopped at a breakpoint. To finish, interrupt GDB
+with **Ctrl+C**, enter `quit`, then stop OpenOCD in terminal 1 with **Ctrl+C**.
+
+## Quick checks
+
+- Stop the existing debug session and its server in **Services** before
+  flashing or starting another server that uses ST-Link.
+- If `flash` is missing, check `OPENOCD_BIN_DIR` and reload CMake.
+- If OpenOCD cannot find `debug/panda-stlink.cfg`, check its working directory.
+- Use `arm-none-eabi-gdb.exe` in the debug profile for ARM source debugging.
+- Output files are `stm32f1-test.elf`, `.hex`, `.bin` and `.map` in the active
+  build directory. ELF carries the debug information; HEX is used for flashing.

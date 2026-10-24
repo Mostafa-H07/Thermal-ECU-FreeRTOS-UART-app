@@ -27,6 +27,7 @@ set(PROJECT_PATH                         "${CMAKE_CURRENT_SOURCE_DIR}")
 include(cmake/Device.cmake)
 include(cmake/SourceList.cmake)
 include(cmake/IncludeList.cmake)
+include(cmake/FreeRTOS.cmake)
 
 set(LINKER_SCRIPTS_BASE_DIR              "${PROJECT_PATH}/STM32-base/linker")
 set(STARTUP_BASE_DIR                     "${PROJECT_PATH}/STM32-base/startup")

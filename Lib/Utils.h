@@ -3,8 +3,10 @@
 
 #include "Std_Types.h"
 
-/* Blocking SysTick delay. Call Rcc_Init first (8 MHz core clock).
- * This helper owns SysTick and does not enable its interrupt. */
+/* Approximate busy-wait delay based on SystemCoreClock. Call
+ * SystemCoreClockUpdate() after changing the clock. Leaves SysTick untouched.
+ * Interrupts/task switches extend the elapsed delay. This keeps the calling
+ * task busy; use vTaskDelay/xTaskDelayUntil when the task should block. */
 void DelayMs(uint32 Milliseconds);
 
 #endif

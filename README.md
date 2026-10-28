@@ -1,14 +1,42 @@
-# STM32F1 FreeRTOS template for Panda Rev1
+# STM32F1 FreeRTOS Task 1 submission
+
+Video: https://drive.google.com/file/d/1hLy1NnUprP9g7JD7oVF53yzjVlFU6mFU/view?usp=sharing
 
 A CMake project for the **STM32F103C8T6**: Cortex-M3, **64 KB Flash**, **20 KB
 RAM**, using the internal **8 MHz HSI** clock. The firmware target is
-`stm32f103-rtos-template`.
+`stm32f103-rtos-template`. This repository implements the Task 1 UART message
+protocol with FreeRTOS.
 
 [src/main.c](src/main.c) initializes the board, starts the FreeRTOS receive and
-send tasks, and implements the Task 1 UART message protocol. The send task
-generates periodic samples and command replies, while RED1 indicates samples
-and RED2 indicates accepted commands. Enable the corresponding LED DIP
+send tasks. The receive task polls USART1, assembles complete CR/LF-terminated
+commands, validates them, and copies requests into a FreeRTOS queue. The send
+task owns the sampling period, handles queued command replies, and generates
+periodic samples. RED1 indicates transmitted samples and RED2 indicates valid
+commands accepted by the receive task. Enable the corresponding LED DIP
 switches and the UART TX/RX switches on the Panda board.
+
+## UART protocol
+
+USART1 uses **9600 baud, 8 data bits, no parity, one stop bit**, with no
+hardware flow control. Commands and responses are ASCII lines terminated by
+`\r\n`.
+
+| Direction | Message | Result |
+| --- | --- | --- |
+| Linux to MCU | `GET_STATUS` | MCU replies `STATUS RUNNING` |
+| Linux to MCU | `SET_PERIOD <milliseconds>` | Accepts 100–5000 ms and replies `ACK SET_PERIOD` |
+| Linux to MCU | Invalid command or period | MCU replies `ERR <reason>` |
+| MCU to Linux | `SAMPLE <sequence> <value>` | One sample per configured interval |
+
+Sampling starts at **1000 ms**. The sequence starts at 1 and increments for
+each sample; the simulated value is `sequence % 100`. The receive task passes
+requests by value through the queue, while only the send task writes to USART,
+so complete outgoing lines are not interleaved between application tasks.
+
+The current USART driver uses polling reception rather than an interrupt-driven
+receive queue. The receive task therefore continuously polls for incoming
+bytes while the higher-priority send task handles queued commands and periodic
+sampling.
 
 ## Required tools
 

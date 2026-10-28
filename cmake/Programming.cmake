@@ -1,5 +1,5 @@
 # Set your installed tool paths here, following ArmToolchain.cmake's convention.
-set(OPENOCD_BIN_DIR "C:/Tools/xpack-openocd-0.12.0-7/bin"
+set(OPENOCD_BIN_DIR "D:/SOFTWARE/OpenOCD/xpack-openocd-0.12.0-7-win32-x64/xpack-openocd-0.12.0-7/bin"
     CACHE PATH "OpenOCD installation bin directory")
 
 set(OPENOCD_EXECUTABLE "${OPENOCD_BIN_DIR}/openocd${Extension}")

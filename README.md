@@ -4,10 +4,11 @@ A CMake project for the **STM32F103C8T6**: Cortex-M3, **64 KB Flash**, **20 KB
 RAM**, using the internal **8 MHz HSI** clock. The firmware target is
 `stm32f103-rtos-template`.
 
-[src/main.c](src/main.c) initializes the board, creates LED tasks for **RED1
-(PA2)** and **RED2 (PA1)**, then starts FreeRTOS. Task priorities and delays can
-be changed there to explore scheduling. Enable the corresponding LED DIP
-switches on the Panda board.
+[src/main.c](src/main.c) initializes the board, starts the FreeRTOS receive and
+send tasks, and implements the Task 1 UART message protocol. The send task
+generates periodic samples and command replies, while RED1 indicates samples
+and RED2 indicates accepted commands. Enable the corresponding LED DIP
+switches and the UART TX/RX switches on the Panda board.
 
 ## Required tools
 

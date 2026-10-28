@@ -3,7 +3,7 @@ set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-set(ARM_DIR  "C:/Tools/arm-gnu-toolchain-15.3.rel2"
+set(ARM_DIR  "D:/College stuff/embedded valeo/arm compiler/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi"
         CACHE PATH "ARM toolchain installation directory (folder before bin)")
 set(ARM_TOOLCHAIN_DIR ${ARM_DIR}/bin)
 

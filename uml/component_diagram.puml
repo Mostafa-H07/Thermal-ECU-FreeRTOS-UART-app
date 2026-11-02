@@ -1,0 +1,151 @@
+@startuml component_diagram
+title Task 1 System - Component Diagram
+
+' === Lab 3 Slide Theme & Anti-Spaghetti Layout Setup ===
+skinparam Shadowing false
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 12
+skinparam DefaultFontColor #1B363D
+skinparam RoundCorner 6
+skinparam PackageStyle folder
+skinparam Nodesep 55
+skinparam Ranksep 45
+
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor #2B5B6C
+    BorderThickness 1.5
+}
+skinparam interface {
+    BackgroundColor #8BB8C4
+    BorderColor #2B5B6C
+}
+skinparam package {
+    BackgroundColor #EAF2F3
+    BorderColor #2B5B6C
+    FontStyle bold
+}
+skinparam note {
+    BackgroundColor #F7F4EA
+    BorderColor #B5653A
+}
+skinparam arrow {
+    Color #2B5B6C
+    FontColor #1B363D
+    FontSize 11
+}
+
+' ==================== EXTERNAL HOST & BRIDGE ====================
+package "Linux Host Application" #F7F4EA {
+    component ui [
+        <b>Linux Terminal UI</b>
+        ----
+        uart_terminal black-box application
+        Sends user commands & displays responses
+    ]
+}
+
+() "UART Message Protocol\n(CR/LF ASCII Lines)" as IProtocol
+
+component ch340 [
+    <b>CH340 USB-UART</b>
+    ----
+    Hardware serial bridge between
+    Host USB and MCU UART
+]
+
+() "UART Byte Stream\n(9600 baud, 8N1)" as IUartStream
+
+' ==================== STM32 FIRMWARE PACKAGE ====================
+package "STM32F103 FreeRTOS Firmware" {
+
+    ' 1. Init alone at the top
+    component init [
+        <b>Firmware Initialization</b>
+        ----
+        main() startup sequence:
+        Rcc_Init(), NVIC, GPIO, Usart1_Init(),
+        xQueueCreate(), xTaskCreate(),
+        vTaskStartScheduler()
+    ]
+
+    ' 2. Main Runtime Pipeline stacked vertically
+    package "Runtime Task Pipeline" #F4F8F9 {
+        component receiver [
+            <b>Command Receiver</b>
+            ----
+            Runs ReceiveTask() & ParseCommand()
+            Assembles RX bytes into lines and
+            validates commands
+        ]
+
+        () "CommandRequest_t\nContract" as IQueue
+
+        component queue [
+            <b>Command Queue</b>
+            ----
+            FreeRTOS queue (commandQueue)
+            holding CommandRequest_t structs
+        ]
+
+        component service [
+            <b>Sample and Command Service</b>
+            ----
+            Runs SendTask() & HandleCommand()
+            Owns sampling period, sequence counter,
+            and all UART responses/samples
+        ]
+    }
+
+    ' 3. Hardware Drivers cleanly separated
+    package "Hardware Drivers (MCAL / BSP)" #F4F8F9 {
+        () "IUSART1\nDriver API" as IUsart
+        component usart [
+            <b>USART1 Driver</b>
+            ----
+            Usart1_Init()
+            Usart1_RecieveByte()
+            Usart1_TransmitString()
+        ]
+
+        () "LED Control\nInterface" as ILED
+        component indicators [
+            <b>Board Indicator Driver</b>
+            ----
+            Gpio_TogglePin() & Panda BSP
+            RED1: Sample TX | RED2: Valid Cmd
+        ]
+    }
+}
+' ==================== STRICT VERTICAL PIPELINE CONNECTIONS ====================
+' Initialization
+init .down.> receiver : creates tasks &\ncommandQueue
+init .down.> usart : initializes clocks,\nGPIO & USART1
+
+' Force strict vertical top-to-bottom stack inside Runtime Task Pipeline:
+' Command Receiver -> IQueue -> Command Queue -> Sample and Command Service
+receiver .down.> IQueue : produces & enqueues\n(xQueueSend)
+IQueue -down- queue
+queue -[hidden]down-> service
+service .up.> IQueue : dequeues & consumes\n(xQueueReceive)
+
+' ==================== DRIVER INTERFACE CONNECTIONS ====================
+usart -up- IUsart
+indicators -up- ILED
+
+receiver .down.> IUsart : reads RX byte\n(Usart1_RecieveByte)
+service .down.> IUsart : transmits TX string\n(Usart1_TransmitString)
+
+receiver .down.> ILED : toggles RED2\n(valid cmd)
+service .down.> ILED : toggles RED1\n(sample sent)
+
+' Place indicators on the left and usart on the right so IUartStream exits cleanly to the right!
+indicators -[hidden]right- usart
+
+' ==================== EXTERNAL UART / USB CONNECTIONS ====================
+ui .down.> IProtocol : sends commands &\nreceives samples
+IProtocol -down- ch340
+ch340 .down.> IUartStream : bridges serial frames
+usart -right- IUartStream
+
+@enduml

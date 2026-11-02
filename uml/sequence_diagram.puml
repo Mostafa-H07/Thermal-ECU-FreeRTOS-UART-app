@@ -1,0 +1,105 @@
+@startuml sequence_diagram
+title Task 1 System - Normal Command and Periodic Sample Scenario
+
+skinparam shadowing false
+skinparam Style strictuml
+skinparam SequenceBoxBorderColor #2B5B6C
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam roundcorner 5
+autonumber "<b>0."
+
+actor User
+
+box "Linux / WSL Computer" #F7F4EA
+    participant "Linux Terminal UI\n(uart_terminal)" as UI
+end box
+
+participant "CH340 USB-UART" as CH340
+
+box "STM32F103C8T6 MCU" #EAF2F3
+    participant "USART1 Driver" as USART
+    participant "Command Receiver\n(ReceiveTask)" as Receive
+    queue "Command Queue\n(commandQueue)" as Queue
+    participant "Sample and Command Service\n(SendTask)" as Send
+    participant "Board Indicator Driver" as LED
+end box
+
+== Phase 1: User Changes Sampling Period ==
+
+User -> UI : types "SET_PERIOD 500"
+activate UI
+UI -[#B5653A]> CH340 : "SET_PERIOD 500\\r\\n"
+CH340 -[#B5653A]> USART : UART bytes (9600 8N1)
+
+loop poll bytes until '\\r' or '\\n' received
+    Receive -> USART : Usart1_RecieveByte()
+    activate USART
+    USART --> Receive : rxByte
+    deactivate USART
+end
+
+activate Receive
+Receive -> Receive : ParseCommand("SET_PERIOD 500", &request)
+
+alt valid command (CMD_SET_PERIOD, value = 500)
+    Receive ->> Queue : xQueueSend(commandQueue, &request, 0U)
+    Receive -> LED : Gpio_TogglePin(PANDA_RED2_PORT, PANDA_RED2_PIN)
+    activate LED
+    LED --> Receive : RED2 toggled
+    deactivate LED
+else invalid command (CMD_INVALID)
+    Receive ->> Queue : xQueueSend(commandQueue, &request, 0U)\n[errorMessage = "ERR ..."]
+end
+deactivate Receive
+
+== Phase 2: SendTask Processes Command & Emits Periodic Samples ==
+
+loop SendTask main loop (every 1 ms via xTaskDelayUntil)
+
+    opt command available in queue [xQueueReceive(commandQueue, &request, 0U) == pdPASS]
+        Queue ->> Send : CommandRequest_t
+        activate Send
+        Send -> Send : HandleCommand(&request)
+        
+        alt request.type == CMD_SET_PERIOD
+            Send -> Send : currentPeriod = 500 ms
+            Send -> USART : Usart1_TransmitString("ACK SET_PERIOD\\r\\n")
+            activate USART
+            USART -[#B5653A]> CH340 : UART bytes
+            deactivate USART
+            CH340 -[#B5653A]> UI : "ACK SET_PERIOD\\r\\n"
+            UI --> User : displays "ACK SET_PERIOD"
+        else request.type == CMD_INVALID
+            Send -> USART : Usart1_TransmitString(request.errorMessage)
+            USART -[#B5653A]> CH340 : UART bytes
+            CH340 -[#B5653A]> UI : "ERR <reason>\\r\\n"
+            UI --> User : displays error message
+        end
+        deactivate Send
+    end
+
+    opt sampling period elapsed [(now - lastSampleTime) >= pdMS_TO_TICKS(500)]
+        activate Send
+        Send -> Send : update lastSampleTime, increment sequence\nformat "SAMPLE 1 <value>\\r\\n"
+        Send -> USART : Usart1_TransmitString("SAMPLE 1 <value>\\r\\n")
+        activate USART
+        USART -[#B5653A]> CH340 : UART bytes
+        deactivate USART
+        
+        Send -> LED : Gpio_TogglePin(PANDA_RED1_PORT, PANDA_RED1_PIN)
+        activate LED
+        LED --> Send : RED1 toggled
+        deactivate LED
+        deactivate Send
+
+        CH340 -[#B5653A]> UI : "SAMPLE 1 <value>\\r\\n"
+        UI -> UI : receive_line() &\nprotocol_parse()
+        UI --> User : displays sample & updates counters
+    end
+    
+    Send -> Send : xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1U))
+end
+deactivate UI
+
+@enduml

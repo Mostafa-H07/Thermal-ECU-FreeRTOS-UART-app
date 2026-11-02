@@ -1,0 +1,63 @@
+@startuml deployment_diagram
+title Task 1 System - Deployment Diagram
+
+' === Lab 3 Slide Theme & Layout Engine Setup ===
+skinparam Shadowing false
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 12
+skinparam DefaultFontColor #1B363D
+skinparam RoundCorner 6
+skinparam Nodesep 50
+skinparam Ranksep 50
+
+skinparam node {
+    BackgroundColor #EAF2F3
+    BorderColor #2B5B6C
+    BorderThickness 1.5
+}
+skinparam artifact {
+    BackgroundColor #FFFFFF
+    BorderColor #2B5B6C
+}
+skinparam database {
+    BackgroundColor #CFE2E6
+    BorderColor #2B5B6C
+}
+skinparam arrow {
+    Color #2B5B6C
+    FontColor #1B363D
+    FontSize 11
+}
+
+node "Panda Board" <<device>> as panda {
+    node "STM32F103C8T6 MCU" <<MCU>> as mcu {
+        
+        node "STM32 Firmware" <<executionEnvironment>> as fw {
+            artifact "Firmware Initialization\n(Startup & HAL/Drivers)" <<firmware>> as init
+        }
+
+        node "FreeRTOS" <<executionEnvironment>> as rtos {
+            artifact "ReceiveTask" <<RTOS task>> as rxTask
+            database "Command Queue\n(CommandRequest_t)" <<queue>> as cmdQueue
+            artifact "SendTask" <<RTOS task>> as txTask
+            
+            rxTask .right.> cmdQueue : enqueues
+            txTask .left.> cmdQueue : dequeues
+        }
+        
+        init .down.> rtos : boots & starts scheduler
+    }
+}
+
+node "CH340 USB-UART" <<device>> as ch340
+
+node "Linux / WSL Computer" <<device>> as linux {
+    node "Linux Userspace" <<OS>> as userspace {
+        artifact "uart_terminal" <<app process>> as terminal
+    }
+}
+
+mcu -right- ch340 : <<UART>>\n9600 baud, 8N1
+ch340 -down- linux : <<USB Serial>>\n/dev/ttyUSBx
+
+@enduml

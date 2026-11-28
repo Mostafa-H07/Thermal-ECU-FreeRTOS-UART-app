@@ -29,3 +29,9 @@ set(COMPILER_DEFINE ${COMPILER_DEFINE}
 if(USE_HAL)
     set(COMPILER_DEFINE  ${COMPILER_DEFINE} USE_HAL_DRIVER)
 endif ()
+
+# Task 3 test build: start the FreeRTOS tick 30 s before the 32-bit wrap.
+option(THERMAL_TEST_TICK_WRAP "Start the tick counter 30 s before it wraps" OFF)
+if(THERMAL_TEST_TICK_WRAP)
+    set(COMPILER_DEFINE  ${COMPILER_DEFINE} THERMAL_TEST_TICK_WRAP)
+endif ()

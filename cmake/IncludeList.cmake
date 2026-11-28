@@ -8,7 +8,13 @@ set(INCLUDE_LIST ${INCLUDE_LIST}
         "${PROJECT_PATH}/Drivers/Rcc"
         "${PROJECT_PATH}/Drivers/Gpio"
         "${PROJECT_PATH}/Drivers/Usart"
+        "${PROJECT_PATH}/Drivers/Dwt"
+        "${PROJECT_PATH}/Drivers/Adc"
+        "${PROJECT_PATH}/Drivers/Pwm"
+        "${PROJECT_PATH}/Drivers/Exti"
+        "${PROJECT_PATH}/Drivers/Lcd"
         "${PROJECT_PATH}/BSP/Panda"
+        "${PROJECT_PATH}/src"
 )
 
 if(USE_HAL)

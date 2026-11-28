@@ -19,6 +19,10 @@ typedef uint8   boolean;
 #define FALSE ((boolean)0)
 #define TRUE  ((boolean)1)
 
+/* Driver return codes; token-identical to the Gpio.h definitions. */
+#define OK  0x00U
+#define NOK 0x01U
+
 #ifndef NULL
 #define NULL ((void *)0)
 #endif

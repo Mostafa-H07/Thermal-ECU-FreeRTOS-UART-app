@@ -4,6 +4,13 @@
 #include "Gpio.h"
 #include "Rcc.h"
 
+/* TX ring: tasks write Head under PRIMASK, the TXE interrupt advances Tail.
+ * One slot stays empty so Head == Tail always means "empty". */
+static volatile uint8 Usart1_TxBuffer[USART1_TX_BUFFER_SIZE];
+static volatile uint16 Usart1_TxHead;
+static volatile uint16 Usart1_TxTail;
+static Usart1_RxCallbackType Usart1_RxCallback;
+
 void Usart1_Init(void)
 {
     Rcc_Enable(RCC_GPIOA);
@@ -17,10 +24,13 @@ void Usart1_Init(void)
     USART1->CR2 = 0U; /* Asynchronous mode, one stop bit. */
     USART1->CR3 = 0U; /* No hardware flow control or DMA. */
 
-    /* Rcc_Init selects PCLK2 = 8 MHz. F103 oversampling is fixed at 16.
-     * BRR encodes 16 * USARTDIV: round PCLK2 / baud to the nearest integer.
-     * At 9600 baud this is 833 (0x341), not the F4 example's 0x683. */
-    USART1->BRR = (RCC_HSI_FREQUENCY + USART1_BAUD_RATE / 2UL) / USART1_BAUD_RATE;
+    /* USART1 is on APB2. F103 oversampling is fixed at 16, so BRR encodes
+     * 16 * USARTDIV = PCLK2 / baud, rounded (RM0008 27.3.4).
+     * 72 MHz / 9600 = 7500 (0x1D4C); 8 MHz / 9600 = 833. */
+    USART1->BRR = (Rcc_GetPclk2Hz() + USART1_BAUD_RATE / 2UL) / USART1_BAUD_RATE;
+
+    Usart1_TxHead = 0U;
+    Usart1_TxTail = 0U;
 
     /* Clear any old receive data/errors by reading SR followed by DR. */
     (void)USART1->SR;
@@ -65,6 +75,81 @@ uint8 Usart1_RecieveByte(void)
                     && (status & USART1_RECEIVE_ERROR_FLAGS) == 0U) {
                 return Byte;
             }
+        }
+    }
+}
+
+void Usart1_EnableRxInterrupt(Usart1_RxCallbackType Callback)
+{
+    Usart1_RxCallback = Callback;
+    (void)USART1->SR;
+    (void)USART1->DR;
+    /* RXNEIE also raises the interrupt on ORE (RM0008 27.4, figure 286). */
+    USART1->CR1 |= USART_CR1_RXNEIE;
+}
+
+static uint16 Usart1_TxUsed(void)
+{
+    return (uint16)((Usart1_TxHead - Usart1_TxTail) & (USART1_TX_BUFFER_SIZE - 1U));
+}
+
+uint16 Usart1_TxFree(void)
+{
+    return (uint16)(USART1_TX_BUFFER_SIZE - 1U - Usart1_TxUsed());
+}
+
+uint8 Usart1_WriteBuffered(const uint8 *Data, uint16 Length, uint16 KeepFree)
+{
+    uint32 Primask;
+    uint16 Head;
+    uint16 Index;
+
+    if (Data == NULL) {
+        return NOK;
+    }
+
+    /* Several tasks may write; the check and copy must be one step. */
+    Primask = __get_PRIMASK();
+    __disable_irq();
+
+    if ((uint32)Length + KeepFree > Usart1_TxFree()) {
+        __set_PRIMASK(Primask);
+        return NOK;
+    }
+
+    Head = Usart1_TxHead;
+    for (Index = 0U; Index < Length; ++Index) {
+        Usart1_TxBuffer[Head] = Data[Index];
+        Head = (uint16)((Head + 1U) & (USART1_TX_BUFFER_SIZE - 1U));
+    }
+    Usart1_TxHead = Head;
+
+    /* TXE is set while DR is empty, so enabling TXEIE starts the transfer. */
+    USART1->CR1 |= USART_CR1_TXEIE;
+    __set_PRIMASK(Primask);
+    return OK;
+}
+
+void USART1_IRQHandler(void)
+{
+    uint32 Status = USART1->SR;
+
+    if ((Status & (USART_SR_RXNE | USART1_RECEIVE_ERROR_FLAGS | USART_SR_ORE)) != 0U) {
+        /* SR read followed by DR read clears RXNE, PE, FE, NE and ORE. */
+        uint8 Byte = (uint8)USART1->DR;
+        uint8 HasError = ((Status & (USART1_RECEIVE_ERROR_FLAGS | USART_SR_ORE)) != 0U)
+                ? TRUE : FALSE;
+        if (Usart1_RxCallback != NULL) {
+            Usart1_RxCallback(Byte, HasError);
+        }
+    }
+
+    if ((USART1->CR1 & USART_CR1_TXEIE) != 0U && (Status & USART_SR_TXE) != 0U) {
+        if (Usart1_TxHead != Usart1_TxTail) {
+            USART1->DR = Usart1_TxBuffer[Usart1_TxTail];
+            Usart1_TxTail = (uint16)((Usart1_TxTail + 1U) & (USART1_TX_BUFFER_SIZE - 1U));
+        } else {
+            USART1->CR1 &= ~USART_CR1_TXEIE; /* ring empty */
         }
     }
 }

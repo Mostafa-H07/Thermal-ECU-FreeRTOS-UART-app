@@ -35,3 +35,9 @@ option(THERMAL_TEST_TICK_WRAP "Start the tick counter 30 s before it wraps" OFF)
 if(THERMAL_TEST_TICK_WRAP)
     set(COMPILER_DEFINE  ${COMPILER_DEFINE} THERMAL_TEST_TICK_WRAP)
 endif ()
+
+# Task 3 "before" build: the base busy-wait alarm sequence in the Alarm task.
+option(THERMAL_BLOCKING_ALARM "Use the blocking (base) alarm sequence" OFF)
+if(THERMAL_BLOCKING_ALARM)
+    set(COMPILER_DEFINE  ${COMPILER_DEFINE} THERMAL_BLOCKING_ALARM)
+endif ()

@@ -1,5 +1,11 @@
 # Task 3 Thermal ECU: BASE version (before refactoring)
 
+> **Historical document.** This describes the first version (commit `56e3049`,
+> files `src/thermal_app.c` / `thermal_stats.c`, since replaced by `src/app/`).
+> The board setup, UART commands, telemetry format and test procedures below
+> still apply to the current firmware. For the current structure see
+> [Task3_Refactor.md](Task3_Refactor.md).
+
 This is the first working FreeRTOS version of the Thermal ECU on the Panda
 STM32F103C8T6 board. It meets L1-FR1 to L1-FR6 and already includes the timing
 instrumentation. Three weaknesses are kept on purpose so the refactor can be

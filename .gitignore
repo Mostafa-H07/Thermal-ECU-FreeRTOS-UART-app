@@ -22,6 +22,7 @@ cmake-build-*/
 
 # Generic build paths
 build/
+build-host/
 Build/
 
 # CMake artifacts if generating in-tree manually
@@ -79,3 +80,6 @@ vcpkg_installed/
 .DS_Store
 Thumbs.db
 .run/
+# Python
+__pycache__/
+*.pyc

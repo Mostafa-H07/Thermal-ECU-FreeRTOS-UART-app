@@ -2,6 +2,7 @@
 #define PANDA_BOARD_H
 
 #include "Gpio.h"
+#include "Lcd.h"
 
 /* Panda Rev1 manual p. 15 schematic and PCB labels; the p. 16 prose
  * contradicts these. Carrier LEDs are active high. Ports and pin numbers
@@ -57,6 +58,9 @@
 #define PANDA_LCD_D6_PIN  13U
 #define PANDA_LCD_D7_PORT GPIO_B
 #define PANDA_LCD_D7_PIN  12U
+
+/* The pins above in the form the Lcd driver takes (Lcd_InitPins). */
+extern const Lcd_ConfigType Panda_LcdConfig;
 
 /* Urgent GPIO-header event: PB0 (keypad SW4 in direct mode, or a jumper from
  * header B0 to GND), input pull-up, EXTI0 falling edge. */

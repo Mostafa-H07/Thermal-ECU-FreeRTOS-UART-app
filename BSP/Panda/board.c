@@ -2,6 +2,13 @@
 #include "Rcc.h"
 #include "stm32f1xx.h"
 
+const Lcd_ConfigType Panda_LcdConfig = {
+    PANDA_LCD_RS_PORT, PANDA_LCD_RS_PIN,
+    PANDA_LCD_EN_PORT, PANDA_LCD_EN_PIN,
+    { PANDA_LCD_D4_PORT, PANDA_LCD_D5_PORT, PANDA_LCD_D6_PORT, PANDA_LCD_D7_PORT },
+    { PANDA_LCD_D4_PIN, PANDA_LCD_D5_PIN, PANDA_LCD_D6_PIN, PANDA_LCD_D7_PIN }
+};
+
 void Panda_DisableBuzzer(void)
 {
     Rcc_Enable(RCC_GPIOB);

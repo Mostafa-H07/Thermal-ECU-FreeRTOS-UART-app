@@ -14,7 +14,9 @@ set(INCLUDE_LIST ${INCLUDE_LIST}
         "${PROJECT_PATH}/Drivers/Exti"
         "${PROJECT_PATH}/Drivers/Lcd"
         "${PROJECT_PATH}/BSP/Panda"
-        "${PROJECT_PATH}/src"
+        "${PROJECT_PATH}/src/app/components"
+        "${PROJECT_PATH}/src/app/services"
+        "${PROJECT_PATH}/src/app/tasks"
 )
 
 if(USE_HAL)

@@ -37,7 +37,7 @@ used for debugging.
 ![Toolbar profile chooser showing MinGW-Debug and Panda OpenOCD](docs/images/clion/profile-selection.png)
 
 Open **Run > Edit Configurations > Panda Run (HEX)**. This screenshot shows
-your existing configuration, with `stm32f103-rtos-template` as the target and the HEX in
+your existing configuration, with `Embedded_Task3_Thermal_ECU` as the target and the HEX in
 the Executable field:
 
 ![Panda Run HEX configuration with the firmware target and HEX executable](docs/images/clion/panda-run-hex.png)
@@ -47,7 +47,7 @@ launch CMake's `flash` target:
 
 | Field | Value |
 | --- | --- |
-| Target | `stm32f103-rtos-template` |
+| Target | `Embedded_Task3_Thermal_ECU` |
 | Executable | `$CMakeCurrentExecutableName$` (the CMake executable) |
 | Program arguments | `--build "$CMakeCurrentBuildDir$" --target flash` |
 | Working directory | `$PROJECT_DIR$` |
@@ -57,7 +57,7 @@ Click **Run**. The `flash` target invokes OpenOCD with the generated HEX,
 verifies the upload, resets the MCU and exits. A debugger profile is not needed
 for this action.
 
-If the Executable field currently points to `stm32f103-rtos-template.hex`, replace it with
+If the Executable field currently points to `Embedded_Task3_Thermal_ECU.hex`, replace it with
 CMake as shown above. The HEX is the firmware input used by the `flash` target.
 
 ## Panda Debug (ELF)
@@ -71,8 +71,8 @@ In **Run > Edit Configurations > Panda Debug (ELF)**, use:
 
 | Field | Value |
 | --- | --- |
-| Target | `stm32f103-rtos-template` |
-| Executable | `stm32f103-rtos-template` (resolves to the ELF) |
+| Target | `Embedded_Task3_Thermal_ECU` |
+| Executable | `Embedded_Task3_Thermal_ECU` (resolves to the ELF) |
 | Working directory | `$PROJECT_DIR$` |
 | Before launch | **Build** enabled |
 
@@ -98,7 +98,7 @@ add or select a **GDB Server** profile named **Panda OpenOCD**:
 | Persistent session | Unchecked |
 
 Adjust the executable paths to your installation. The server working directory
-must point to this `stm32f1-rtos-template` checkout. OpenOCD starts from this
+must point to this Embedded Task3 Thermal ECU checkout. OpenOCD starts from this
 profile; the separate CMake `debug-server` target is for terminal use.
 
 See [CLion debug profiles](https://www.jetbrains.com/help/clion/debug-profiles.html)
@@ -142,9 +142,9 @@ Click **Connect**, then run or resume the firmware. Characters sent by
 
 ![CLion Serial Connections with the USB serial port, 9600 baud and Connect button](docs/images/clion/serial-connections-connect.png)
 
-The current `main.c` calls `Usart1_Init()`, but the task transmit calls are
-commented out. Enable the desired transmit calls, rebuild and flash to see
-their output. Use `\r\n` at the end of strings to display separate lines.
+After reset the firmware prints two `#` banner lines, then one `T,...`
+telemetry line every 100 ms. Type commands such as `GET_CFG` or `STATS`
+(see [README.md](README.md)); lines must end with CR/LF or LF.
 If the port is busy, disconnect other serial terminals using it.
 
 ## Keep configuration changes after a CMake reload
@@ -190,7 +190,7 @@ cmake --build cmake-build-debug --target flash
 This builds the firmware and executes the equivalent OpenOCD programming command:
 
 ```powershell
-& 'C:/Tools/xpack-openocd-0.12.0-7/bin/openocd.exe' -f debug/panda-stlink.cfg -c 'program {cmake-build-debug/stm32f103-rtos-template.hex} verify reset exit'
+& 'C:/Tools/xpack-openocd-0.12.0-7/bin/openocd.exe' -f debug/panda-stlink.cfg -c 'program {cmake-build-debug/Embedded_Task3_Thermal_ECU.hex} verify reset exit'
 ```
 
 ### Debug ELF
@@ -204,7 +204,7 @@ cmake --build cmake-build-debug --target debug-server
 In **terminal 2**, connect ARM GDB using the same build's ELF:
 
 ```powershell
-& 'C:/Tools/arm-gnu-toolchain-15.3.rel2/bin/arm-none-eabi-gdb.exe' cmake-build-debug/stm32f103-rtos-template.elf -x debug/panda-attach.gdb
+& 'C:/Tools/arm-gnu-toolchain-15.3.rel2/bin/arm-none-eabi-gdb.exe' cmake-build-debug/Embedded_Task3_Thermal_ECU.elf -x debug/panda-attach.gdb
 ```
 
 The script connects to `localhost:3333`, resets/halts the MCU and sets a
@@ -227,5 +227,5 @@ with **Ctrl+C**, enter `quit`, then stop OpenOCD in terminal 1 with **Ctrl+C**.
 - If `flash` is missing, check `OPENOCD_BIN_DIR` and reload CMake.
 - If OpenOCD cannot find `debug/panda-stlink.cfg`, check its working directory.
 - Use `arm-none-eabi-gdb.exe` in the debug profile for ARM source debugging.
-- Output files are `stm32f103-rtos-template.elf`, `.hex`, `.bin` and `.map` in the active
+- Output files are `Embedded_Task3_Thermal_ECU.elf`, `.hex`, `.bin` and `.map` in the active
   build directory. ELF carries the debug information; HEX is used for flashing.

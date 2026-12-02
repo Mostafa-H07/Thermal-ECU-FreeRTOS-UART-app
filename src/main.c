@@ -1,5 +1,5 @@
-/* Task 3 Thermal ECU - BASE version. Application code is in thermal_app.c;
- * timing instrumentation is in thermal_stats.c. */
+/* Embedded Task3 Thermal ECU (refactored). Application in src/app:
+ * components/ (pure C, host-tested), services/ (hardware glue), tasks/. */
 #include "Rcc.h"
 #include "board.h"
 #include "FreeRTOS.h"
@@ -9,7 +9,7 @@
 #include "Lcd.h"
 #include "Pwm.h"
 #include "Usart.h"
-#include "thermal_app.h"
+#include "App.h"
 
 int main(void)
 {
@@ -24,7 +24,7 @@ int main(void)
     /* Board: release PB4 with the buzzer low, then every output safe-low. */
     Panda_DisableBuzzer();
     Panda_InitThermalIo();
-    Lcd_InitPins();
+    Lcd_InitPins(&Panda_LcdConfig);
 
     /* Drivers. The LCD controller itself is initialised by the display task,
      * which can block with vTaskDelay during the long power-up waits. */
@@ -32,9 +32,9 @@ int main(void)
     Pwm_Init();
     AdcStatus = Adc_Init();
 
-    /* Queue, tasks, EXTI0 and USART1 interrupts. */
-    ThermalApp_Init();
-    ThermalApp_SendBanner(AdcStatus);
+    /* Contexts, queue, tasks, EXTI0 and USART1 interrupts. */
+    App_Init();
+    App_SendBanner(AdcStatus);
 
     vTaskStartScheduler();
 
@@ -45,7 +45,7 @@ int main(void)
 void vApplicationMallocFailedHook(void)
 {
     taskDISABLE_INTERRUPTS();
-    ThermalApp_FailSafeOutputs();
+    App_FailSafe();
     for (;;) {
     }
 }
@@ -55,7 +55,7 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *taskName)
     (void)task;
     (void)taskName;
     taskDISABLE_INTERRUPTS();
-    ThermalApp_FailSafeOutputs();
+    App_FailSafe();
     for (;;) {
     }
 }

@@ -51,13 +51,13 @@
 #define configINITIAL_TICK_COUNT                 (0xFFFFFFFFUL - 30000UL)
 #endif
 
-/* CPU load: every context switch calls ThermalStats_TaskSwitchedIn(), which
+/* CPU load: every context switch calls CpuLoad_TaskSwitchedIn(), which
  * accumulates DWT cycles spent in the idle task. Load = 100 % - idle share.
  * The guard keeps the prototype out of assembler sources. */
 #if !defined(__ASSEMBLER__) && !defined(__IAR_SYSTEMS_ASM__)
-void ThermalStats_TaskSwitchedIn(void);
+void CpuLoad_TaskSwitchedIn(void);
 #endif
-#define traceTASK_SWITCHED_IN()                  ThermalStats_TaskSwitchedIn()
+#define traceTASK_SWITCHED_IN()                  CpuLoad_TaskSwitchedIn()
 
 /* STM32F103 implements four interrupt priority bits. ISRs calling FreeRTOS
  * FromISR APIs must use a numerical priority of 5 through 15. */

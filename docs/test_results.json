@@ -1,0 +1,600 @@
+{
+  "A": {
+    "date": "2026-12-02T20:50:57",
+    "port": "COM7",
+    "items": [
+      {
+        "section": "A",
+        "name": "A1 GET_CFG readable",
+        "status": "PASS",
+        "evidence": [
+          "CFG LOW=40.0 HIGH=60.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A1 telemetry rate ~10 lines/s",
+        "status": "PASS",
+        "evidence": [
+          "50 lines in 5 s = 10.0/s"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A1 max telemetry gap < 250 ms",
+        "status": "PASS",
+        "evidence": [
+          "max gap 110 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A1 sysclk = 72 MHz",
+        "status": "PASS",
+        "evidence": [
+          "STAT HEAP free=1448 txdrop=10 adcerr=0 sysclk=72000000"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A1 ACQ miss=0, |jitter| <= 2 ms",
+        "status": "PASS",
+        "evidence": [
+          "STAT ACQ n=524 gap=9993..10006us jit=-7..6us miss=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A1 CTRL miss=0, |jitter| <= 2 ms",
+        "status": "PASS",
+        "evidence": [
+          "STAT CTRL n=105 gap=49994..50005us jit=-6..5us miss=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A2 SET_LOW 35 / SET_HIGH 65 -> ACK, GET_CFG shows them",
+        "status": "PASS",
+        "evidence": [
+          "CFG LOW=35.0 HIGH=65.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A2 lowercase 'set_low 36'",
+        "status": "PASS",
+        "evidence": [
+          "reply: ACK SET_LOW",
+          "CFG LOW=36.0 HIGH=65.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A2 extra spaces 'SET_LOW    37'",
+        "status": "PASS",
+        "evidence": [
+          "reply: ACK SET_LOW",
+          "CFG LOW=37.0 HIGH=65.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A2 order: SET_HIGH 30 NACK, then SET_LOW 20 + SET_HIGH 30 ACK",
+        "status": "PASS",
+        "evidence": [
+          "NACK LOW_NOT_BELOW_HIGH",
+          "ACK SET_LOW",
+          "ACK SET_HIGH",
+          "CFG LOW=20.0 HIGH=30.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A3 mode N before ch3 rises (Tmax < LOW - 0.5)",
+        "status": "PASS",
+        "evidence": [
+          "LOW=70 HIGH=90 (other channels max 62.0 C) - thresholds raised above the pot reading so ch3 is the hottest channel",
+          "last T: T,N,62.1,25.0,28.0,32.1,0,62.1,0,3,0,0,13,4"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A3 SET_SIM_CH 3 80 -> ACK, t3 settles within 60 s",
+        "status": "PASS",
+        "evidence": [
+          "reply: ACK SET_SIM_CH",
+          "settled after 39.6 s: T,C,62.1,25.0,28.0,79.7,3,79.7,48,3,0,0,13,4"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A3 t3 rises gradually (first-order lag)",
+        "status": "PASS",
+        "evidence": [
+          "222 distinct t3 values, largest step 0.6 C",
+          "first: [32.1, 32.4, 33.0, 33.6, 34.2]",
+          "last: [79.6, 79.6, 79.7]"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A3 demand = (Tmax-LOW)*100/(HIGH-LOW) +-2 and mode C above LOW",
+        "status": "PASS",
+        "evidence": [
+          "267 lines checked",
+          "final: T,C,62.1,25.0,28.0,79.7,3,79.7,48,3,0,0,13,4"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A3 SET_SIM_CH 3 100 -> demand reaches 100",
+        "status": "PASS",
+        "evidence": [
+          "reply: ACK SET_SIM_CH",
+          "T,C,62.1,25.0,28.0,90.0,3,90.0,100,2,0,0,13,4"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW 60.0' -> NACK LOW_NOT_BELOW_HIGH",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK LOW_NOT_BELOW_HIGH in 63 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_HIGH 40.0' -> NACK LOW_NOT_BELOW_HIGH",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK LOW_NOT_BELOW_HIGH in 62 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW 150' -> NACK RANGE",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK RANGE in 63 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW -1' -> NACK RANGE",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK RANGE in 47 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_SIM_CH 1 200' -> NACK RANGE",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK RANGE in 46 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW 40.25' -> NACK SYNTAX",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK SYNTAX in 32 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW abc' -> NACK SYNTAX",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK SYNTAX in 62 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW 40.' -> NACK SYNTAX",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK SYNTAX in 31 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW' -> NACK SYNTAX",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK SYNTAX in 63 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW 40 50' -> NACK SYNTAX",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK SYNTAX in 31 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_SIM_CH 0 30' -> NACK CHANNEL",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK CHANNEL in 62 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_SIM_CH 4 30' -> NACK CHANNEL",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK CHANNEL in 32 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'HELLO' -> NACK UNKNOWN_CMD",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK UNKNOWN_CMD in 78 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 'SET_LOW 1234... (39 chars)' -> NACK TOO_LONG",
+        "status": "PASS",
+        "evidence": [
+          "reply: NACK TOO_LONG in 93 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 empty line -> no reply within 500 ms",
+        "status": "PASS",
+        "evidence": [
+          "reply: None"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 GET_CFG byte-identical before/after",
+        "status": "PASS",
+        "evidence": [
+          "before: CFG LOW=40.0 HIGH=60.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0",
+          "after:  CFG LOW=40.0 HIGH=60.0 SIM1=25.0 SIM2=28.0 SIM3=32.0 STRESS=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A4 QA5 every NACK < 200 ms (host upper bound)",
+        "status": "PASS",
+        "evidence": [
+          "reply times ms: 63, 62, 63, 47, 46, 32, 62, 31, 63, 31, 62, 32, 78, 93 (max 93)"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 CLEAR_FAULT, STATS_RESET -> ACK",
+        "status": "PASS",
+        "evidence": [
+          ""
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 INJECT_FAULT -> ACK, mode A and nUrgent+1 within 300 ms",
+        "status": "PASS",
+        "evidence": [
+          "reply: ACK INJECT_FAULT in 78 ms",
+          "first A line after 156 ms: T,A,62.0,25.0,28.0,74.6,3,74.6,100,3,0,0,14,5"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 telemetry keeps flowing during the beep pattern (max gap < 250 ms)",
+        "status": "PASS",
+        "evidence": [
+          "max T gap in 2 s after inject: 110 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 STATS URG n>=1, lat_max < 5000 us",
+        "status": "PASS",
+        "evidence": [
+          "STAT CPU now=4% peak=4% URG n=5 lat_last=38us lat_max=38us"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 (during alarm) ACQ miss=0, |jitter| <= 2 ms",
+        "status": "PASS",
+        "evidence": [
+          "STAT ACQ n=354 gap=9993..10006us jit=-7..6us miss=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 (during alarm) CTRL miss=0, |jitter| <= 2 ms",
+        "status": "PASS",
+        "evidence": [
+          "STAT CTRL n=70 gap=49993..50006us jit=-7..6us miss=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 two INJECT_FAULT 500 ms apart: 2 ACKs, nUrgent+2, no gap > 250 ms",
+        "status": "PASS",
+        "evidence": [
+          "replies: ACK INJECT_FAULT / ACK INJECT_FAULT",
+          "nUrgent 5 -> 7",
+          "max T gap 110 ms"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 2nd event during the pattern: lat_max < 5000 us",
+        "status": "PASS",
+        "evidence": [
+          "STAT CPU now=2% peak=4% URG n=7 lat_last=50us lat_max=50us"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A5 CLEAR_FAULT -> ACK, mode leaves A",
+        "status": "PASS",
+        "evidence": [
+          "reply: ACK CLEAR_FAULT",
+          "T,C,62.1,25.0,28.0,49.3,0,62.1,100,2,0,0,18,7"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 STRESS 60 -> cpu ~60-70 %",
+        "status": "PASS",
+        "evidence": [
+          "reply ACK STRESS, cpu% last 1 s: [62, 62, 62, 62, 62, 62, 62, 62, 62, 62] (avg 62.0)"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 under stress: invalid commands NACKed < 200 ms",
+        "status": "PASS",
+        "evidence": [
+          "SET_LOW 150 -> NACK RANGE in 47 ms",
+          "FOO -> NACK UNKNOWN_CMD in 32 ms",
+          "SET_LOW 40.25 -> NACK SYNTAX in 62 ms",
+          "inject: ACK INJECT_FAULT"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 under stress: lat_max < 5000 us",
+        "status": "PASS",
+        "evidence": [
+          "STAT CPU now=62% peak=62% URG n=8 lat_last=38us lat_max=38us"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 (stress + alarm) ACQ miss=0, |jitter| <= 2 ms",
+        "status": "PASS",
+        "evidence": [
+          "STAT ACQ n=227 gap=9993..10006us jit=-7..6us miss=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 (stress + alarm) CTRL miss=0, |jitter| <= 2 ms",
+        "status": "PASS",
+        "evidence": [
+          "STAT CTRL n=45 gap=49996..50003us jit=-4..3us miss=0"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 every task stack >= 25 % free (QA4)",
+        "status": "PASS",
+        "evidence": [
+          "STAT STACK Alarm=71% Acq=65% Ctrl=68% Telem=56% Cmd=48% Lcd=53% Stress=67% Idle=85%"
+        ]
+      },
+      {
+        "section": "A",
+        "name": "A6 CPU peak <= 85 % (QA3 stress)",
+        "status": "PASS",
+        "evidence": [
+          "STAT CPU now=62% peak=62% URG n=8 lat_last=38us lat_max=38us"
+        ]
+      }
+    ]
+  },
+  "C-state-machine": {
+    "date": "2026-12-02T20:51:29",
+    "port": "COM7",
+    "items": [
+      {
+        "section": "C-state-machine",
+        "name": "C build matches --build",
+        "status": "PASS",
+        "evidence": [
+          "max telemetry gap 110 ms"
+        ]
+      },
+      {
+        "section": "C-state-machine",
+        "name": "C worst of 3 runs recorded",
+        "status": "PASS",
+        "evidence": [
+          "{\"acq_gap_min\": 9993, \"acq_gap_max\": 10006, \"ctrl_gap_min\": 49993, \"ctrl_gap_max\": 50006, \"acq_miss\": 0, \"ctrl_miss\": 0, \"tel_gap_ms\": 110.0, \"cpu_peak\": 4, \"second_event_lat_max_us\": 38}"
+        ]
+      }
+    ]
+  },
+  "B": {
+    "date": "2026-12-02T21:04:13",
+    "port": "COM7",
+    "items": [
+      {
+        "section": "B",
+        "name": "B1 pot minimum: t0 '--' or < 3 C, telemetry running",
+        "status": "FAIL",
+        "evidence": [
+          "last T: T,N,31.9,25.0,28.0,32.0,3,32.0,0,2,1,0,0,0",
+          "10.0 lines/s"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B2 t0 > 42 -> mode C",
+        "status": "FAIL",
+        "evidence": [
+          "T,C,40.0,25.0,28.0,32.0,0,40.0,0,2,1,0,0,0"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B2 relay clicked at about 40 C",
+        "status": "PASS",
+        "evidence": [
+          "operator answered 'y' to: Did the relay click at about t0 = 40?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B2 PWM LED (Red2) dim and brightening",
+        "status": "PASS",
+        "evidence": [
+          "operator answered 'y' to: Is Red2 (PWM LED) glowing dimly and getting brighter as t0 rises?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B3 t0 in 39.5..40.0 -> still mode C (hysteresis)",
+        "status": "FAIL",
+        "evidence": [
+          "T,N,39.6,25.0,28.0,32.0,0,39.6,0,3,1,0,0,0"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B3 relay still ON in the hysteresis band",
+        "status": "FAIL",
+        "evidence": [
+          "operator answered 'n' to: Is the relay still ON?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B3 t0 < 39.5 -> mode N",
+        "status": "PASS",
+        "evidence": [
+          "T,N,39.2,25.0,28.0,32.0,0,39.2,0,4,1,0,0,0"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B3 relay turned OFF below 39.5",
+        "status": "PASS",
+        "evidence": [
+          "operator answered 'y' to: Did the relay turn OFF?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B4 pot at the end: t0 '--', fSensor increased, maxCh moved",
+        "status": "FAIL",
+        "evidence": [
+          "fSensor 1 -> 3",
+          "T,C,99.0,25.0,28.0,32.0,0,99.0,100,3,3,0,0,0"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B5 relay on, 3 beeps then silent, Red1 on, LCD shows ALRM",
+        "status": "PASS",
+        "evidence": [
+          "operator answered 'y' to: Relay ON, buzzer 3 beeps then silent, Red1 ON, LCD shows 'M:ALRM'?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B5 CLEAR_FAULT turns Red1 off",
+        "status": "PASS",
+        "evidence": [
+          "operator answered 'y' to: Is Red1 OFF now?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B6 SW4 -> nUrgent +1 exactly, mode A",
+        "status": "FAIL",
+        "evidence": [
+          "nUrgent 1 -> 0",
+          "T,C,53.4,24.6,25.7,25.5,0,53.4,67,2,0,0,0,0"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B7 two SW4 presses -> nUrgent +2, no telemetry gap > 250 ms",
+        "status": "FAIL",
+        "evidence": [
+          "nUrgent 0 -> 1",
+          "max T gap 125 ms"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B7 beep pattern restarted on the 2nd press",
+        "status": "FAIL",
+        "evidence": [
+          "operator answered 'n' to: Did the beep pattern restart on the second press?"
+        ]
+      },
+      {
+        "section": "B",
+        "name": "B8 LCD matches telemetry",
+        "status": "PASS",
+        "evidence": [
+          "operator answered 'y' to: Does the LCD show the same mode, demand and max channel/temperature?"
+        ]
+      }
+    ]
+  },
+  "C-blocking": {
+    "date": "2026-12-02T21:06:08",
+    "port": "COM7",
+    "items": [
+      {
+        "section": "C-blocking",
+        "name": "C build matches --build",
+        "status": "PASS",
+        "evidence": [
+          "max telemetry gap 1594 ms"
+        ]
+      },
+      {
+        "section": "C-blocking",
+        "name": "C worst of 3 runs recorded",
+        "status": "PASS",
+        "evidence": [
+          "{\"acq_gap_min\": 78, \"acq_gap_max\": 1505380, \"ctrl_gap_min\": 33, \"ctrl_gap_max\": 1547228, \"acq_miss\": 150, \"ctrl_miss\": 29, \"tel_gap_ms\": 1594.0, \"cpu_peak\": 100, \"second_event_lat_max_us\": 998981}"
+        ]
+      }
+    ]
+  },
+  "B-SW4": {
+    "date": "2026-12-02T21:42:40",
+    "port": "COM7",
+    "items": [
+      {
+        "section": "B-SW4",
+        "name": "SW4/B0: every press registered once (12 pressed, 7 registered)",
+        "status": "FAIL",
+        "evidence": [
+          "time between registered events: ['1.4 s', '1.2 s', '3.0 s', '1.0 s', '2.2 s', '1.9 s']",
+          "STAT CPU now=3% peak=4% URG n=7 lat_last=24us lat_max=24us"
+        ]
+      }
+    ]
+  }
+}

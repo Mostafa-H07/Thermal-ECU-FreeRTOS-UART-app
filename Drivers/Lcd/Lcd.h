@@ -3,26 +3,33 @@
 
 #include "Std_Types.h"
 
+/* HD44780 16x2 in 4-bit mode with R/W tied to GND. The pins come from the
+ * board through Lcd_ConfigType; the driver itself knows no board. */
+typedef struct {
+    uint8 RsPort;
+    uint8 RsPin;
+    uint8 EnPort;
+    uint8 EnPin;
+    uint8 DataPort[4]; /* D4..D7 */
+    uint8 DataPin[4];
+} Lcd_ConfigType;
+
 /* Millisecond wait used during Lcd_Init, e.g. a vTaskDelay wrapper. */
 typedef void (*Lcd_DelayMsType)(uint32 Milliseconds);
 
-/* Configure RS/EN/D4..D7 as push-pull outputs driven low. Safe at boot. */
-void Lcd_InitPins(void);
+/* Store the pin configuration (copied), configure the pins as push-pull
+ * outputs and drive them low. Safe at boot. */
+void Lcd_InitPins(const Lcd_ConfigType *Config);
 
-/* HD44780 4-bit initialisation by instruction (datasheet figure 24). Needs
- * Dwt_Init for the short waits; the long waits use DelayMs so a task can
- * block instead of spinning. Lcd_InitPins must have run. */
+/* HD44780 4-bit initialisation by instruction (datasheet figure 24). All
+ * waits use DelayMs, so a task can block instead of spinning. Needs Dwt_Init
+ * for the 1 us EN pulse and Lcd_InitPins. */
 void Lcd_Init(Lcd_DelayMsType DelayMs);
 
-/* Byte writes: two nibble strobes, then a busy wait of about 50 us. */
+/* One byte as two nibble strobes (about 4 us). These do NOT wait for the
+ * controller: the caller must leave >= 50 us before the next byte (>= 2 ms
+ * after a clear). The display task writes one byte per 1 ms tick. */
 void Lcd_WriteCommand(uint8 Command);
 void Lcd_WriteData(uint8 Data);
-
-/* Row 0..1, column 0..15. */
-void Lcd_SetCursor(uint8 Row, uint8 Column);
-void Lcd_WriteString(const char *Str);
-
-/* Busy-waits about 2 ms. */
-void Lcd_Clear(void);
 
 #endif

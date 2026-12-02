@@ -1,0 +1,216 @@
+{
+  "state-machine": {
+    "date": "2026-12-02T20:51:28",
+    "worst": {
+      "acq_gap_min": 9993,
+      "acq_gap_max": 10006,
+      "ctrl_gap_min": 49993,
+      "ctrl_gap_max": 50006,
+      "acq_miss": 0,
+      "ctrl_miss": 0,
+      "tel_gap_ms": 110.0,
+      "cpu_peak": 4,
+      "second_event_lat_max_us": 38
+    },
+    "runs": [
+      {
+        "acq": {
+          "n": 404,
+          "gap_min": 9993,
+          "gap_max": 10006,
+          "jit_min": -7,
+          "jit_max": 6,
+          "miss": 0
+        },
+        "ctrl": {
+          "n": 81,
+          "gap_min": 49993,
+          "gap_max": 50006,
+          "jit_min": -7,
+          "jit_max": 6,
+          "miss": 0
+        },
+        "cpu_peak": 4,
+        "lat_max": 38,
+        "tel_gap_ms": 110.0,
+        "raw": [
+          "STAT ACQ n=404 gap=9993..10006us jit=-7..6us miss=0",
+          "STAT CTRL n=81 gap=49993..50006us jit=-7..6us miss=0",
+          "STAT CPU now=3% peak=4% URG n=9 lat_last=38us lat_max=38us",
+          "STAT STACK Alarm=71% Acq=65% Ctrl=68% Telem=56% Cmd=48% Lcd=53% Stress=67% Idle=84%",
+          "STAT HEAP free=1448 txdrop=18 adcerr=0 sysclk=72000000"
+        ]
+      },
+      {
+        "acq": {
+          "n": 407,
+          "gap_min": 9993,
+          "gap_max": 10006,
+          "jit_min": -7,
+          "jit_max": 6,
+          "miss": 0
+        },
+        "ctrl": {
+          "n": 81,
+          "gap_min": 49993,
+          "gap_max": 50006,
+          "jit_min": -7,
+          "jit_max": 6,
+          "miss": 0
+        },
+        "cpu_peak": 4,
+        "lat_max": 38,
+        "tel_gap_ms": 110.0,
+        "raw": [
+          "STAT ACQ n=407 gap=9993..10006us jit=-7..6us miss=0",
+          "STAT CTRL n=81 gap=49993..50006us jit=-7..6us miss=0",
+          "STAT CPU now=3% peak=4% URG n=10 lat_last=38us lat_max=38us",
+          "STAT STACK Alarm=71% Acq=65% Ctrl=68% Telem=56% Cmd=48% Lcd=53% Stress=67% Idle=84%",
+          "STAT HEAP free=1448 txdrop=20 adcerr=0 sysclk=72000000"
+        ]
+      },
+      {
+        "acq": {
+          "n": 405,
+          "gap_min": 9993,
+          "gap_max": 10006,
+          "jit_min": -7,
+          "jit_max": 6,
+          "miss": 0
+        },
+        "ctrl": {
+          "n": 81,
+          "gap_min": 49993,
+          "gap_max": 50006,
+          "jit_min": -7,
+          "jit_max": 6,
+          "miss": 0
+        },
+        "cpu_peak": 4,
+        "lat_max": 38,
+        "tel_gap_ms": 110.0,
+        "raw": [
+          "STAT ACQ n=405 gap=9993..10006us jit=-7..6us miss=0",
+          "STAT CTRL n=81 gap=49993..50006us jit=-7..6us miss=0",
+          "STAT CPU now=3% peak=4% URG n=11 lat_last=38us lat_max=38us",
+          "STAT STACK Alarm=71% Acq=65% Ctrl=68% Telem=56% Cmd=48% Lcd=53% Stress=67% Idle=85%",
+          "STAT HEAP free=1448 txdrop=22 adcerr=0 sysclk=72000000"
+        ]
+      }
+    ],
+    "second_event_stats": [
+      "STAT ACQ n=453 gap=9973..10038us jit=-27..38us miss=0",
+      "STAT CTRL n=90 gap=49972..50035us jit=-28..35us miss=0",
+      "STAT CPU now=3% peak=4% URG n=13 lat_last=38us lat_max=38us",
+      "STAT STACK Alarm=71% Acq=65% Ctrl=68% Telem=56% Cmd=48% Lcd=53% Stress=67% Idle=85%",
+      "STAT HEAP free=1448 txdrop=24 adcerr=0 sysclk=72000000"
+    ]
+  },
+  "blocking": {
+    "date": "2026-12-02T21:06:07",
+    "worst": {
+      "acq_gap_min": 78,
+      "acq_gap_max": 1505380,
+      "ctrl_gap_min": 33,
+      "ctrl_gap_max": 1547228,
+      "acq_miss": 150,
+      "ctrl_miss": 29,
+      "tel_gap_ms": 1594.0,
+      "cpu_peak": 100,
+      "second_event_lat_max_us": 998981
+    },
+    "runs": [
+      {
+        "acq": {
+          "n": 404,
+          "gap_min": 78,
+          "gap_max": 1505380,
+          "jit_min": -9922,
+          "jit_max": 1495380,
+          "miss": 150
+        },
+        "ctrl": {
+          "n": 81,
+          "gap_min": 33,
+          "gap_max": 1547228,
+          "jit_min": -49967,
+          "jit_max": 1497228,
+          "miss": 29
+        },
+        "cpu_peak": 100,
+        "lat_max": 37,
+        "tel_gap_ms": 1594.0,
+        "raw": [
+          "STAT ACQ n=404 gap=78..1505380us jit=-9922..1495380us miss=150",
+          "STAT CTRL n=81 gap=33..1547228us jit=-49967..1497228us miss=29",
+          "STAT CPU now=3% peak=100% URG n=1 lat_last=37us lat_max=37us",
+          "STAT STACK Alarm=79% Acq=65% Ctrl=68% Telem=52% Cmd=54% Lcd=51% Stress=63% Idle=85%",
+          "STAT HEAP free=1448 txdrop=12 adcerr=0 sysclk=72000000"
+        ]
+      },
+      {
+        "acq": {
+          "n": 405,
+          "gap_min": 78,
+          "gap_max": 1503141,
+          "jit_min": -9922,
+          "jit_max": 1493141,
+          "miss": 150
+        },
+        "ctrl": {
+          "n": 81,
+          "gap_min": 33,
+          "gap_max": 1524984,
+          "jit_min": -49967,
+          "jit_max": 1474984,
+          "miss": 29
+        },
+        "cpu_peak": 100,
+        "lat_max": 37,
+        "tel_gap_ms": 1578.0,
+        "raw": [
+          "STAT ACQ n=405 gap=78..1503141us jit=-9922..1493141us miss=150",
+          "STAT CTRL n=81 gap=33..1524984us jit=-49967..1474984us miss=29",
+          "STAT CPU now=2% peak=100% URG n=2 lat_last=37us lat_max=37us",
+          "STAT STACK Alarm=79% Acq=65% Ctrl=68% Telem=52% Cmd=48% Lcd=51% Stress=63% Idle=85%",
+          "STAT HEAP free=1448 txdrop=26 adcerr=0 sysclk=72000000"
+        ]
+      },
+      {
+        "acq": {
+          "n": 406,
+          "gap_min": 78,
+          "gap_max": 1502112,
+          "jit_min": -9922,
+          "jit_max": 1492112,
+          "miss": 150
+        },
+        "ctrl": {
+          "n": 82,
+          "gap_min": 33,
+          "gap_max": 1523953,
+          "jit_min": -49967,
+          "jit_max": 1473953,
+          "miss": 29
+        },
+        "cpu_peak": 100,
+        "lat_max": 37,
+        "tel_gap_ms": 1578.0,
+        "raw": [
+          "STAT ACQ n=406 gap=78..1502112us jit=-9922..1492112us miss=150",
+          "STAT CTRL n=82 gap=33..1523953us jit=-49967..1473953us miss=29",
+          "STAT CPU now=4% peak=100% URG n=3 lat_last=37us lat_max=37us",
+          "STAT STACK Alarm=79% Acq=65% Ctrl=68% Telem=52% Cmd=48% Lcd=51% Stress=63% Idle=85%",
+          "STAT HEAP free=1448 txdrop=40 adcerr=0 sysclk=72000000"
+        ]
+      }
+    ],
+    "second_event_stats": [
+      "STAT ACQ n=456 gap=78..3001798us jit=-9922..2991798us miss=301",
+      "STAT CTRL n=92 gap=33..3035558us jit=-49967..2985558us miss=59",
+      "STAT CPU now=4% peak=100% URG n=5 lat_last=998981us lat_max=998981us",
+      "STAT STACK Alarm=79% Acq=65% Ctrl=68% Telem=52% Cmd=48% Lcd=51% Stress=63% Idle=85%",
+      "STAT HEAP free=1448 txdrop=69 adcerr=0 sysclk=72000000"
+    ]
+  }
+}

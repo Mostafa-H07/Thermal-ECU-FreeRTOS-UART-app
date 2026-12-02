@@ -1,42 +1,38 @@
-# STM32F1 FreeRTOS Task 1 submission
+# Embedded Task3 Thermal ECU
 
-Video: https://drive.google.com/file/d/1hLy1NnUprP9g7JD7oVF53yzjVlFU6mFU/view?usp=sharing
+FreeRTOS firmware for a Thermal ECU on the Panda trainer board
+(**STM32F103C8T6**: Cortex-M3, 64 KB Flash, 20 KB RAM, **72 MHz** from the
+8 MHz HSE crystal). The CMake target and output files are named
+`Embedded_Task3_Thermal_ECU` (`.elf`, `.hex`, `.bin`, `.map`).
 
-A CMake project for the **STM32F103C8T6**: Cortex-M3, **64 KB Flash**, **20 KB
-RAM**, using the internal **8 MHz HSI** clock. The firmware target is
-`stm32f103-rtos-template`. This repository implements the Task 1 UART message
-protocol with FreeRTOS.
+The ECU samples one ADC channel and three simulated channels every 10 ms,
+publishes a coherent snapshot, drives a PWM cooling LED and Relay 1 every
+50 ms, raises an urgent alarm (relay, buzzer, fault LED) from a UART command
+or the PB0 header pin, sends CSV telemetry every 100 ms and shows mode, demand
+and the hottest channel on the 16x2 LCD.
 
-[src/main.c](src/main.c) initializes the board, starts the FreeRTOS receive and
-send tasks. The receive task polls USART1, assembles complete CR/LF-terminated
-commands, validates them, and copies requests into a FreeRTOS queue. The send
-task owns the sampling period, handles queued command replies, and generates
-periodic samples. RED1 indicates transmitted samples and RED2 indicates valid
-commands accepted by the receive task. Enable the corresponding LED DIP
-switches and the UART TX/RX switches on the Panda board.
+| Document | Content |
+| --- | --- |
+| [docs/Task3_Base.md](docs/Task3_Base.md) | The first working version (commit `56e3049` on `main`), board setup, UART commands and telemetry format, acceptance-test procedures |
+| [docs/Task3_Refactor.md](docs/Task3_Refactor.md) | The refactoring: opaque per-instance contexts, non-blocking alarm and LCD state machines, state ownership, host tests, before/after measurement |
+| [README_CLION.md](README_CLION.md) | Build, flash and debug from CLion or the terminal |
 
-## UART protocol
+UART: CH340 port at **9600 baud, 8N1**, no flow control, lines end with CRLF
+or LF. Commands: `SET_LOW`, `SET_HIGH`, `SET_SIM_CH`, `INJECT_FAULT` (plus lab
+extras `CLEAR_FAULT`, `GET_CFG`, `STATS`, `STATS_RESET`, `STRESS`).
 
-USART1 uses **9600 baud, 8 data bits, no parity, one stop bit**, with no
-hardware flow control. Commands and responses are ASCII lines terminated by
-`\r\n`.
+Build options (CMake cache, default OFF):
 
-| Direction | Message | Result |
-| --- | --- | --- |
-| Linux to MCU | `GET_STATUS` | MCU replies `STATUS RUNNING` |
-| Linux to MCU | `SET_PERIOD <milliseconds>` | Accepts 100–5000 ms and replies `ACK SET_PERIOD` |
-| Linux to MCU | Invalid command or period | MCU replies `ERR <reason>` |
-| MCU to Linux | `SAMPLE <sequence> <value>` | One sample per configured interval |
+| Option | Effect |
+| --- | --- |
+| `-DTHERMAL_BLOCKING_ALARM=ON` | Compiles the base blocking alarm sequence, for the "before" measurement |
+| `-DTHERMAL_TEST_TICK_WRAP=ON` | Starts the FreeRTOS tick 30 s before the 32-bit wrap |
 
-Sampling starts at **1000 ms**. The sequence starts at 1 and increments for
-each sample; the simulated value is `sequence % 100`. The receive task passes
-requests by value through the queue, while only the send task writes to USART,
-so complete outgoing lines are not interleaved between application tasks.
+Host unit tests for the pure components: see
+[docs/Task3_Refactor.md](docs/Task3_Refactor.md#host-tests).
 
-The current USART driver uses polling reception rather than an interrupt-driven
-receive queue. The receive task therefore continuously polls for incoming
-bytes while the higher-priority send task handles queued commands and periodic
-sampling.
+Board test (hardware in the loop): `tools/hil_test.py`, results in
+[docs/test_report.md](docs/test_report.md).
 
 ## Required tools
 
@@ -101,19 +97,20 @@ source files are listed in CMake.
 **`heap_1` cannot free allocated memory**, so task deletion is disabled. Only
 `heap_1.c` is selected for compilation from the available heap implementations.
 
-Call `SystemCoreClockUpdate()` after setting the clock and before starting the
-scheduler. `DelayMs()` is an approximate busy-wait that leaves SysTick untouched;
-use `vTaskDelay()` or `xTaskDelayUntil()` when a task should block.
+`main()` sets `SystemCoreClock` from `Rcc_GetSysClockHz()` before starting the
+scheduler. Tasks block with `vTaskDelay()` / `xTaskDelayUntil()`;
+`Dwt_DelayUs()` is a busy-wait meant only for microsecond delays in drivers.
 
 ## Project files
 
 | Folder | Contents |
 | --- | --- |
-| `src/` | Application tasks and startup in `main.c` |
-| `include/` | Application configuration, including `FreeRTOSConfig.h` |
-| `BSP/Panda/` | Board pins and buzzer setup |
-| `Drivers/` | GPIO, RCC and USART drivers |
-| `Lib/` | Shared types and delay utility |
+| `src/` | `main.c` (boot order) and `app/` (components, services, tasks) |
+| `include/` | `FreeRTOSConfig.h` (CPU-load trace hook, tick-wrap option) |
+| `tests/host/` | PC unit tests for `src/app/components` |
+| `BSP/Panda/` | Board pin roles, buzzer release, safe I/O init, LCD pin config |
+| `Drivers/` | GPIO, RCC, USART, DWT, ADC, PWM, EXTI and LCD drivers |
+| `Lib/` | Shared types (`Std_Types.h`) and bit macros (`Bit_Math.h`) |
 | `cmake/` | Toolchain, sources, FreeRTOS and programming targets |
 | `debug/` | OpenOCD configuration and GDB scripts |
 | `STM32-base/`, `STM32-base-STM32Cube/` | Startup, linker scripts and device headers |

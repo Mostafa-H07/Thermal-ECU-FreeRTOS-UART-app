@@ -1,22 +1,15 @@
-/* Host unit tests for src/app/components (built with -DTHERMAL_HOST_TEST).
+/* Host unit tests for the pure modules Sensors.c, Control.c and Protocol.c
+ * (built with -DTHERMAL_HOST_TEST).
  * Focus: independent instance state (interleaved calls give the same results
  * as isolated runs), bounded and wrap-safe AlarmSeq steps, and byte-exact
  * text output identical to the BASE firmware. */
 #include <stdio.h>
 #include <string.h>
 
-#include "AlarmSeq.h"
-#include "Command.h"
-#include "CoolingCtrl.h"
-#include "LcdWriter.h"
-#include "LineAsm.h"
-#include "ReleaseMon.h"
-#include "SnapshotStore.h"
-#include "TempFilter.h"
-#include "TextFmt.h"
-#include "ThermalConfig.h"
-#include "ThermalModel.h"
-#include "TimeUtil.h"
+#include "App.h"
+#include "Control.h"
+#include "Protocol.h"
+#include "Sensors.h"
 
 static unsigned g_pass;
 static unsigned g_fail;
@@ -667,47 +660,6 @@ static void TestSnapshotStore(void)
 }
 
 /* ------------------------------------------------------------------------ */
-/* ReleaseMon                                                               */
-/* ------------------------------------------------------------------------ */
-
-static void TestReleaseMon(void)
-{
-    ReleaseMon *Mon = ReleaseMon_Create(10000U, 72U);
-    ReleaseMon_StatsType Stats;
-    uint32 Stamp = 0xFFFFFFFFUL - 72U * 5000U; /* the counter wraps before the 2nd mark */
-
-    CHECK(Mon != NULL);
-    if (Mon == NULL) {
-        return;
-    }
-    ReleaseMon_Mark(Mon, Stamp, FALSE);
-    Stamp += 72U * 10000U;
-    ReleaseMon_Mark(Mon, Stamp, FALSE);
-    Stamp += 72U * 12000U;
-    ReleaseMon_Mark(Mon, Stamp, TRUE);
-    Stamp += 72U * 10U;
-    ReleaseMon_Mark(Mon, Stamp, TRUE);
-    ReleaseMon_Get(Mon, &Stats);
-    CHECK(Stats.Releases == 4U);
-    CHECK(Stats.GapMinUs == 10U && Stats.GapMaxUs == 12000U);
-    CHECK(Stats.JitterMinUs == -9990 && Stats.JitterMaxUs == 2000);
-    CHECK(Stats.Misses == 2U && Stats.TotalMisses == 2U);
-
-    /* Reset request: visible at once, applied by the owner at its next mark. */
-    ReleaseMon_RequestReset(Mon);
-    ReleaseMon_Get(Mon, &Stats);
-    CHECK(Stats.Releases == 0U && Stats.Misses == 0U && Stats.TotalMisses == 2U);
-    Stamp += 72U * 10000U;
-    ReleaseMon_Mark(Mon, Stamp, TRUE);
-    ReleaseMon_Get(Mon, &Stats);
-    CHECK(Stats.Releases == 1U && Stats.Misses == 1U && Stats.TotalMisses == 3U);
-    Stamp += 72U * 10001U;
-    ReleaseMon_Mark(Mon, Stamp, FALSE);
-    ReleaseMon_Get(Mon, &Stats);
-    CHECK(Stats.Releases == 2U && Stats.GapMinUs == 10001U && Stats.JitterMaxUs == 1);
-}
-
-/* ------------------------------------------------------------------------ */
 /* TextFmt (byte-exact BASE strings)                                        */
 /* ------------------------------------------------------------------------ */
 
@@ -854,7 +806,6 @@ int main(void)
     TestLcdWriter();
     TestCoolingCtrl();
     TestSnapshotStore();
-    TestReleaseMon();
     TestTextFmt();
 
     printf("host tests: %u passed, %u failed\n", g_pass, g_fail);

@@ -1,4 +1,4 @@
-# Host (PC) unit tests for the pure components in src/app/components.
+# Host (PC) unit tests for the pure modules in src/app (Sensors, Control, Protocol).
 # Separate project: it does NOT use the ARM toolchain.
 #
 #   cmake -S tests/host -B build-host && cmake --build build-host
@@ -13,14 +13,15 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-set(COMPONENT_DIR "${REPO_ROOT}/src/app/components")
-file(GLOB COMPONENT_SOURCES CONFIGURE_DEPENDS "${COMPONENT_DIR}/*.c")
+set(APP_DIR "${REPO_ROOT}/src/app")
+# Only the pure modules: Io.c and Tasks.c need FreeRTOS and the drivers.
+set(APP_SOURCES "${APP_DIR}/Sensors.c" "${APP_DIR}/Control.c" "${APP_DIR}/Protocol.c")
 
-add_executable(test_components test_components.c ${COMPONENT_SOURCES})
-target_include_directories(test_components PRIVATE "${COMPONENT_DIR}" "${REPO_ROOT}/Lib")
+add_executable(test_app test_app.c ${APP_SOURCES})
+target_include_directories(test_app PRIVATE "${APP_DIR}" "${REPO_ROOT}/Lib")
 
 # Host build of the components: no FreeRTOS, larger pools for the tests.
-target_compile_definitions(test_components PRIVATE
+target_compile_definitions(test_app PRIVATE
         THERMAL_HOST_TEST
         TEMP_FILTER_POOL_SIZE=16U
         THERMAL_MODEL_POOL_SIZE=16U
@@ -29,9 +30,8 @@ target_compile_definitions(test_components PRIVATE
         LCD_WRITER_POOL_SIZE=16U
         LINE_ASM_POOL_SIZE=16U
         THERMAL_CONFIG_POOL_SIZE=16U
-        SNAPSHOT_STORE_POOL_SIZE=16U
-        RELEASE_MON_POOL_SIZE=16U)
-target_compile_options(test_components PRIVATE
+        SNAPSHOT_STORE_POOL_SIZE=16U)
+target_compile_options(test_app PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -g -O1)
 
 option(THERMAL_SANITIZE "Build with AddressSanitizer + UBSan when supported" ON)
@@ -43,9 +43,9 @@ if(THERMAL_SANITIZE)
     unset(CMAKE_REQUIRED_FLAGS)
     unset(CMAKE_REQUIRED_LINK_OPTIONS)
     if(THERMAL_HAVE_SANITIZERS)
-        target_compile_options(test_components PRIVATE
+        target_compile_options(test_app PRIVATE
                 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
-        target_link_options(test_components PRIVATE -fsanitize=address,undefined)
+        target_link_options(test_app PRIVATE -fsanitize=address,undefined)
         message(STATUS "Host tests: AddressSanitizer + UBSan enabled")
     else()
         message(WARNING "Host tests: this compiler cannot run ASan/UBSan; building without")
@@ -53,4 +53,4 @@ if(THERMAL_SANITIZE)
 endif()
 
 enable_testing()
-add_test(NAME components COMMAND test_components)
+add_test(NAME app COMMAND test_app)

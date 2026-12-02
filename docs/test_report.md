@@ -18,7 +18,7 @@ after). No firmware was changed during testing.
 ### Section B items that failed on the first run, and how they were resolved
 
 The first section-B run failed for test-procedure and hardware reasons, not
-firmware ones. The serial log (`test_log.txt`, run of 21:04:13) and the
+firmware ones. The serial log (`test_log.txt` inside `test_log.zip`, run of 21:04:13) and the
 operator's retest show the expected behaviour:
 
 | Check | First-run cause | Final | Basis |

@@ -12,7 +12,7 @@ can automatically and guides the operator through the rest.
 
 Results: docs/test_report.md (regenerated from docs/test_results.json, which
 keeps the latest result of every section), docs/test_log.txt (timestamped
-serial log, appended), docs/before_after.json (+ table in Task3_Refactor.md).
+serial log, appended), docs/before_after.json (+ table in docs/Design.md).
 Close any other serial monitor first: only one program can open the port.
 Never press the STM32 reset button during a test: it zeroes every counter.
 """
@@ -37,7 +37,7 @@ RESULTS_JSON = DOCS / "test_results.json"
 REPORT_MD = DOCS / "test_report.md"
 LOG_TXT = DOCS / "test_log.txt"
 BEFORE_AFTER_JSON = DOCS / "before_after.json"
-REFACTOR_MD = DOCS / "Task3_Refactor.md"
+REFACTOR_MD = DOCS / "Design.md"
 
 TEL_MAX_GAP_MS = 250.0
 JITTER_LIMIT_US = 2000
@@ -871,7 +871,7 @@ def fill_before_after_table(data):
     try:
         i = next(k for k, l in enumerate(lines) if l.strip() == header)
     except StopIteration:
-        print("  table header not found in Task3_Refactor.md - not filled")
+        print("  table header not found in Design.md - not filled")
         return
     j = i + 2
     while j < len(lines) and lines[j].startswith("|"):

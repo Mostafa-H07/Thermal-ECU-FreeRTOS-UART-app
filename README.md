@@ -13,8 +13,8 @@ and the hottest channel on the 16x2 LCD.
 
 | Document | Content |
 | --- | --- |
-| [docs/Task3_Base.md](docs/Task3_Base.md) | The first working version (commit `56e3049` on `main`), board setup, UART commands and telemetry format, acceptance-test procedures |
-| [docs/Task3_Refactor.md](docs/Task3_Refactor.md) | The refactoring: opaque per-instance contexts, non-blocking alarm and LCD state machines, state ownership, host tests, before/after measurement |
+| [docs/Design.md](docs/Design.md) | Architecture, task table, state ownership, task communication, state machines, wrap-safety, UART protocol, board setup, memory, before/after results |
+| [docs/test_report.md](docs/test_report.md) | Board test results (hardware in the loop) |
 | [README_CLION.md](README_CLION.md) | Build, flash and debug from CLion or the terminal |
 
 UART: CH340 port at **9600 baud, 8N1**, no flow control, lines end with CRLF
@@ -28,8 +28,8 @@ Build options (CMake cache, default OFF):
 | `-DTHERMAL_BLOCKING_ALARM=ON` | Compiles the base blocking alarm sequence, for the "before" measurement |
 | `-DTHERMAL_TEST_TICK_WRAP=ON` | Starts the FreeRTOS tick 30 s before the 32-bit wrap |
 
-Host unit tests for the pure components: see
-[docs/Task3_Refactor.md](docs/Task3_Refactor.md#host-tests).
+Host unit tests for the pure modules (Sensors, Control, Protocol): see
+[docs/Design.md](docs/Design.md#11-tests).
 
 Board test (hardware in the loop): `tools/hil_test.py`, results in
 [docs/test_report.md](docs/test_report.md).
@@ -105,9 +105,9 @@ scheduler. Tasks block with `vTaskDelay()` / `xTaskDelayUntil()`;
 
 | Folder | Contents |
 | --- | --- |
-| `src/` | `main.c` (boot order) and `app/` (components, services, tasks) |
+| `src/` | `main.c` (boot order) and `app/`: `App.h`, `Tasks.c`, `Sensors`, `Control`, `Protocol`, `Io` |
 | `include/` | `FreeRTOSConfig.h` (CPU-load trace hook, tick-wrap option) |
-| `tests/host/` | PC unit tests for `src/app/components` |
+| `tests/host/` | PC unit tests for `Sensors.c`, `Control.c` and `Protocol.c` |
 | `BSP/Panda/` | Board pin roles, buzzer release, safe I/O init, LCD pin config |
 | `Drivers/` | GPIO, RCC, USART, DWT, ADC, PWM, EXTI and LCD drivers |
 | `Lib/` | Shared types (`Std_Types.h`) and bit macros (`Bit_Math.h`) |
